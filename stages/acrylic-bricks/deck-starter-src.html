@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<meta name="description" content="一句话简介：这场分享回答什么问题">
+<meta property="og:title" content="演讲标题 · 讲者">
+<meta property="og:description" content="一句话简介：这场分享回答什么问题">
+<title>演讲标题 · 讲者</title>
+<style>
+:root{--ink:#202124;--mute:#5F6368;--faint:#80868B;--line:#DADCE0;--bg:#F4F6F9;--red:#EA4335;--blue:#4285F4;--yellow:#F9AB00;--green:#34A853}
+html,body{margin:0;height:100%;overflow:hidden;background:#E8EAED}
+#vp{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;contain:strict}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Avenir Next","PingFang SC","Hiragino Sans GB",sans-serif;-webkit-font-smoothing:antialiased}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#gl.drag{cursor:grabbing}
+#fade{position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(#F4F6F9 45%,rgba(244,246,249,0));pointer-events:none}
+#spine{position:absolute;left:56px;top:24px;right:56px;display:flex;align-items:center;gap:34px;font-size:20px;color:var(--faint);letter-spacing:.5px;user-select:none}
+#spine .ch{display:flex;align-items:center;gap:9px;cursor:pointer;white-space:nowrap}
+#spine .nm{position:relative;padding-bottom:6px}
+#spine .ch.on .nm::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ink);border-radius:2px}
+#spine .ch.done{color:var(--mute)}
+#spine .ch.on{color:var(--ink);font-weight:600}
+#count{position:absolute;right:56px;bottom:34px;font:600 18px/1 "Avenir Next";color:var(--faint);letter-spacing:1px}
+#sig{position:absolute;right:150px;bottom:34px;font:400 17px/1 "Avenir Next","PingFang SC";color:var(--faint);letter-spacing:.5px}
+#scrim{position:absolute;left:0;bottom:0;width:900px;height:520px;background:linear-gradient(90deg,rgba(244,246,249,.95) 0%,rgba(244,246,249,.86) 58%,rgba(244,246,249,0) 100%);-webkit-mask-image:linear-gradient(to top,#000 62%,transparent);mask-image:linear-gradient(to top,#000 62%,transparent);pointer-events:none;transition:opacity .35s}
+#scrim.off{opacity:0}
+#say{position:absolute;left:72px;bottom:78px;width:860px;padding-left:28px;border-left:2px solid var(--ink);transition:opacity .35s}
+#say.out{opacity:0}
+#say .k{font-size:24px;color:var(--mute);margin-bottom:14px;letter-spacing:.5px;min-height:0}
+#say .m{font-size:38px;line-height:1.4;font-weight:600;letter-spacing:.5px;white-space:nowrap}
+#say .m.q::before{content:"「";margin-left:-.5em}
+#say .m.q::after{content:"」"}
+#say .s{font-size:25px;line-height:1.55;color:var(--mute);margin-top:16px;text-wrap:pretty}
+#say.title{bottom:auto;top:250px;width:760px;border-left:0;padding-left:0}
+#say.title .m{font-size:92px;line-height:1.08;font-weight:600;letter-spacing:-1px}
+#say.title .m em{font-style:normal;font-weight:600}
+#say.title .s{font-size:28px;max-width:700px;margin-top:30px;color:var(--mute)}
+#say.title.huge{top:300px}
+#say.title.huge .m{font-size:150px;letter-spacing:6px}
+#say.big .m{font-size:52px;line-height:1.3}
+#say.cover{top:262px;left:96px}
+#say.cover .m{font:700 76px/1.14 "Avenir Next","PingFang SC";letter-spacing:-.5px;color:#111827}
+#say.cover .m .l1{color:#6B7280;font-weight:600}
+#say.cover .s{font-size:22px;line-height:1.7;color:#64748B;margin-top:34px}
+#say.cover .s b{color:#334155;font-weight:600}
+#say.cover .foot{position:absolute;top:560px;left:0;font:500 15px/1 "SF Mono",Menlo,monospace;letter-spacing:.08em;color:#94A3B8}
+
+.chrome-off #spine,.chrome-off #count,.chrome-off #fade,.chrome-off #sig{opacity:0}
+#spine,#count,#sig{transition:opacity .4s}
+#tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;text-align:center;font-size:22px;line-height:1.35;color:var(--ink);transition:opacity .35s;text-shadow:0 0 6px #F4F6F9,0 0 12px #F4F6F9,0 0 2px #F4F6F9}
+.tag b{display:block;font:700 54px/1.05 "Avenir Next","PingFang SC";letter-spacing:-.5px}
+.tag.big b{font-size:110px}
+.tag small{display:block;font-size:22px;color:var(--mute)}
+.tag.lv b{font-size:30px;font-weight:800}
+#stage.last #sig{font-size:22px;color:var(--ink);right:56px;bottom:30px}
+#stage.last #count{display:none}
+.tag.l{transform:translate(0,-50%);text-align:left}
+.tag.r{transform:translate(-100%,-50%);text-align:right}
+.tag.dn{transform:translate(-50%,0)}
+.tag.ex{font-size:22px;color:var(--mute);line-height:1.5}
+.tag.ex b{font-size:26px;color:var(--ink);font-weight:600;font-family:"PingFang SC";letter-spacing:0;margin-bottom:6px}
+.tag.q{font-size:24px;font-weight:600;line-height:1.4;color:#3C4043}
+.tag.abc{background:#fff;border:1.5px solid var(--ink);padding:12px 18px;text-shadow:none;font-size:20px;text-align:left;line-height:1.7}
+.tag.abc small{font-size:17px;margin-bottom:4px}
+.tag.abc i{font-style:normal;display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border:1.5px solid var(--ink);border-radius:5px;margin-right:8px;font-weight:700;font-size:16px}
+#nogl{position:absolute;right:60px;top:120px;font-size:20px;color:var(--mute);display:none}
+#note{position:absolute;left:0;right:0;bottom:0;padding:14px 72px;background:rgba(17,24,39,.86);color:#F8FAFC;font-size:20px;line-height:1.6;display:none;z-index:9}
+#note.on{display:block}
+#stage{touch-action:none}
+#mnav{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:none;align-items:center;gap:26px;z-index:6;font:600 26px/1 "Avenir Next","PingFang SC";color:var(--mute);user-select:none;-webkit-user-select:none}
+#mnav button{width:92px;height:92px;border-radius:50%;border:1.5px solid var(--line);background:rgba(255,255,255,.85);font:400 52px/1 "Avenir Next";color:var(--ink);padding:0 0 6px;-webkit-tap-highlight-color:transparent}
+#mnav button:disabled{opacity:.3}
+#mnav .c{min-width:120px;text-align:center;letter-spacing:1px}
+#stage.touch #mnav{display:flex}
+#stage.touch #count{display:none}
+#stage.touch.chrome-off #mnav .c{font-size:24px;letter-spacing:0;min-width:220px}
+#spine .pg{display:none}
+/* 手机竖屏（#stage.mob）：逻辑宽 = 屏宽 / 0.7，逻辑 18px ≈ 屏上 12.6px。自上而下：顶条一行（--gt）→ 画面区（--gh）→ 字幕（按全场最长那拍预留）→ 底栏（--gb：署名 + 翻页） */
+#stage.mob #gl,#stage.mob #tags{top:var(--gt);height:var(--gh)}
+#stage.mob #scrim{display:none}
+#stage.mob #fade{top:var(--gt);height:36px}
+#stage.mob #spine{left:28px;right:28px;top:0;height:var(--gt);gap:16px;flex-wrap:nowrap;justify-content:space-between;font-size:24px}
+#stage.mob #spine .ch{display:none}
+#stage.mob #spine .ch.on{display:flex;min-width:0}
+#stage.mob #spine .nm{padding-bottom:0;overflow:hidden;text-overflow:ellipsis}
+#stage.mob #spine .ch.on .nm::after{display:none}
+#stage.mob #spine .pg{display:block;flex:none;font:600 22px/1 "Avenir Next","PingFang SC";color:var(--faint);letter-spacing:1px}
+#stage.mob #say{left:30px;right:30px;width:auto;top:calc(var(--gt) + var(--gh) + 12px);bottom:auto;padding-left:18px}
+#stage.mob #say .k{font-size:20px;margin-bottom:8px}
+#stage.mob #say .m{font-size:30px;line-height:1.36;white-space:normal}
+#stage.mob #say .s{font-size:20px;line-height:1.5;margin-top:8px}
+#stage.mob #say.title,#stage.mob #say.cover{top:auto;bottom:calc(var(--gb) + 10px);padding-left:0}
+#stage.mob #say.title .m{font-size:50px}
+#stage.mob #say.title.huge .m{font-size:84px}
+#stage.mob #say.title .s{font-size:20px;margin-top:14px}
+#stage.mob #say.big .m{font-size:34px}
+#stage.mob #say.cover .m{font-size:46px}
+#stage.mob #say.cover .s{font-size:20px;margin-top:16px}
+#stage.mob #say.cover .foot{position:static;margin-top:16px;font-size:18px}
+#stage.mob #say img{width:170px!important;height:170px!important;padding:10px!important;margin-top:10px!important}
+#stage.mob .tb{font-size:19px!important;width:32px!important;height:32px!important;line-height:28px!important;border-radius:6px!important}
+#stage.mob .tb.sm{font-size:18px!important;width:26px!important;height:26px!important;line-height:22px!important}
+#stage.mob .tag{font-size:19px}
+#stage.mob .tag b{font-size:30px}
+#stage.mob .tag.big b{font-size:56px}
+#stage.mob .tag small{font-size:18px}
+#stage.mob .tag.ex{font-size:19px}
+#stage.mob .tag.ex b{font-size:24px;margin-bottom:2px}
+#stage.mob .tag.lv b{font-size:24px}
+#stage.mob .tag.q{font-size:22px}
+#stage.mob .tag.abc{font-size:19px;padding:8px 12px}
+#stage.mob .tag.abc small{font-size:18px}
+#stage.mob .tag.abc i{font-size:18px;width:24px;height:24px;line-height:24px}
+#stage.mob #sig,#stage.mob.last #sig{left:28px;right:auto;bottom:38px;font-size:19px;color:var(--mute)}
+#stage.mob #count{right:28px;bottom:38px;font-size:20px}
+#stage.mob #mnav{left:auto;right:22px;bottom:14px;transform:none;gap:12px;font-size:21px}
+#stage.mob #mnav button{width:68px;height:68px;font-size:40px;padding:0 0 4px}
+#stage.mob #mnav .c{min-width:86px}
+#stage.touch.mob.chrome-off #mnav{right:50%;transform:translateX(50%)}
+#stage.touch.mob.chrome-off #mnav .c{font-size:21px;min-width:200px}
+#stage.mob #note{padding:12px 30px;font-size:22px}
+@media (prefers-reduced-motion:reduce){#say,.tag{transition:none}}
+</style></head>
+<body>
+<div id="vp"><div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="scrim"></div>
+  <div id="tags"></div>
+  <div id="fade"></div>
+  <nav id="spine"></nav>
+  <section id="say"></section>
+    <div id="sig">讲者 · 署名</div>
+  <div id="count"></div>
+  <div id="mnav"><button id="mprev" aria-label="上一页">‹</button><span class="c"></span><button id="mnext" aria-label="下一页">›</button></div>
+  <div id="note"></div>
+  <div id="nogl">这台机器的浏览器没开 WebGL，只显示文字。</div>
+  </div>
+  <div id="old" style="display:none;position:absolute;inset:0;z-index:20;background:#F4F6F9;padding:120px 28px;font:18px/1.7 'PingFang SC',sans-serif;color:#202124">这个浏览器内核太旧，打不开这份演示。<br><span style="color:#5F6368;font-size:16px">微信里请点右上角「···」，选「在浏览器打开」。</span></div>
+</div>
+<script>
+var stage=document.getElementById('stage');
+function fit(){var vp=document.getElementById('vp'),aud=/audit/.test(location.search),iw=aud?1600:(vp.clientWidth||innerWidth),ih=aud?900:(vp.clientHeight||innerHeight),mob=iw<ih,s,sw,sh,gt=0,gh,gb=0;if(mob){sw=Math.round(iw/0.7);s=iw/sw;sh=Math.round(ih/s);gt=60;gb=96;stage.classList.add('mob');stage.style.width=sw+'px';var slot=Math.max((window.__sayH?window.__sayH():180)+24,Math.round(sh*0.2));gh=Math.max(Math.round(sh*0.55),sh-gt-gb-slot);window.__SLOT=sh-gt-gb-gh}else{s=Math.min(iw/1600,ih/900);sw=Math.round(iw/s);sh=Math.round(ih/s);gh=sh}stage.classList.toggle('mob',mob);stage.style.setProperty('--gt',gt+'px');stage.style.setProperty('--gb',gb+'px');stage.style.setProperty('--gh',gh+'px');stage.style.width=sw+'px';stage.style.height=sh+'px';stage.style.transform='scale('+s+')';window.__scale=s;window.__SW=sw;window.__SH=sh;window.__GH=gh;window.__GT=gt;window.__GB=gb;window.__MOB=mob;if(window.__onfit)window.__onfit();if(window.__placeSay)window.__placeSay()}
+if(matchMedia('(pointer:coarse)').matches||/touch=1/.test(location.search))stage.classList.add('touch');
+addEventListener('resize',fit);fit();
+setTimeout(function(){if(!window.__deck)document.getElementById('old').style.display='block'},9000);
+</script>
+<script nomodule>document.getElementById('old').style.display='block'</script>
+<script type="text/plain" id="three-src">/*THREE*/</script>
+<script type="module">
+/* ============ 世界 ============ */
+const L=1.2;
+const seed=(()=>{let s=7;return()=>{s=(s*16807)%2147483647;return (s-1)/2147483646}})();
+const RND=Array.from({length:800},seed);
+let ri=0;const rnd=()=>RND[(ri++)%RND.length];
+const add=(W,id,o)=>{W[id]=Object.assign({s:[2,4],h:L,c:'clear',p:[0,0,0],r:0,shell:false},o)};
+const mv=(W,id,o)=>{if(W[id])W[id]=Object.assign({},W[id],o)};
+const del=(W,list)=>list.forEach(i=>delete W[i]);
+const ids=(W,pre)=>Object.keys(W).filter(k=>k.startsWith(pre));
+const clear=W=>{for(const k of Object.keys(W))delete W[k]};
+
+/* ============ 视觉词汇（全场共用；接口说明见 skill 的 stages/acrylic-bricks/build.md。新片按自己的分镜词汇表增删改） ============
+ 颜色唯一含义：yellow=我/人的动作  blue=干活的 AI  purple=验收的 AI  grey=机器/程序机关
+              green=通过/解法  red=错/出事/问题  shell 或 clear/glass=中性的东西（活、台阶、底板、隔墙、空位） */
+// 「我」：黄色 2×2 两层高砖 + 头顶一颗 1×1 黄钉；全场唯一有头的东西。id 默认 'me'（头是 id+'-hd'）
+function me(W,x,z,o){o=o||{};const id=o.id||'me',y=o.y||0;add(W,id,{c:'yellow',s:[2,2],h:2*L,p:[x,y,z],r:o.r||0});add(W,id+'-hd',{c:'yellow',s:[1,1],h:1.0,p:[x,y+2*L+0.12,z],r:o.r||0})}
+const meMv=(W,x,z,o)=>me(W,x,z,o);               // 同 id 重新 add = 下一步平移过去
+const meDel=(W,id)=>del(W,[id||'me',(id||'me')+'-hd']);
+const meTag=(x,z,sub,y)=>({at:[x,(y||0)-0.1,z+1.5],cls:'dn ex',h:'<b>我</b>'+(sub?'<small>'+sub+'</small>':'')});
+// 干活的 AI：蓝色 2×2 一层砖，没有头
+const aiB=(W,id,x,z,o)=>add(W,id,Object.assign({c:'blue',s:[2,2],p:[x,0,z]},o||{}));
+// 验收的 AI：紫砖，永远站在一堵磨砂隔墙右边（隔墙 id+'-wall'，在紫砖左边 2.2 处）
+function qaP(W,id,x,z,o){o=o||{};const p=o.p||[x,o.y||0,z];add(W,id+'-wall',{shell:true,s:[1,4],h:2.4,p:[p[0]-2.2,p[1],p[2]]});add(W,id,Object.assign({c:'purple',s:[2,2],p},o))}
+// 小钉：1×1 扁砖。c=yellow 人点头 / green 通过 / red 错 / blue AI 填的 / grey 机器的连线
+const nail=(W,id,c,x,y,z,o)=>add(W,id,Object.assign({c,s:[1,1],h:0.4,p:[x,y,z]},o||{}));
+const nod=(W,id,x,y,z,o)=>nail(W,id,'yellow',x,y,z,o);   // 人点头 = 黄钉
+// 磨砂拱门：人的卡口，只在「要我点头才能过」时用。ok=true 时门楣落黄钉（id+'-ok'）
+function arch(W,id,x,z,o){o=o||{};const n=o.h||5;for(let i=0;i<n;i++){add(W,id+'l'+i,{shell:true,s:[2,2],p:[x-3,i*L,z]});add(W,id+'r'+i,{shell:true,s:[2,2],p:[x+3,i*L,z]})}
+ add(W,id+'t0',{shell:true,s:[2,4],p:[x-2,n*L,z],r:90});add(W,id+'t1',{shell:true,s:[2,4],p:[x+2,n*L,z],r:90});if(o.ok)nod(W,id+'-ok',x-0.5,(n+1)*L,z)}
+const archTop=(x,z,n)=>[x,((n||5)+1)*L+1.4,z];   // 拱门门楣上方标签锚点
+// 深灰拦杆：程序做的机关（hook）。沿 x 方向横放，长 len；两根立柱 + 一根横杆
+function barG(W,id,x,z,o){o=o||{};const len=o.len||8,h=o.h||1.8,r=o.r||0,c=Math.cos(r*Math.PI/180),s=Math.sin(r*Math.PI/180),hx=len/2-0.5;
+ add(W,id+'-p0',{c:'grey',s:[1,1],h,p:[x-hx*c,0,z+hx*s],r});add(W,id+'-p1',{c:'grey',s:[1,1],h,p:[x+hx*c,0,z-hx*s],r});add(W,id+'-bar',{c:'grey',s:[len,1],h:0.5,p:[x,h,z],r})}
+// 黄色钉线：我划的线（错了能不能改回）。沿 z 从 z0 到 z1，固定 x；线左改不回、线右能改回
+function yLine(W,id,x,z0,z1,step){step=step||1.6;let k=0;for(let z=z0;z<=z1+1e-6;z+=step)nod(W,id+(k++),x,0,z,{h:0.3})}
+// 一件活：磨砂立板 / 薄片
+const job=(W,id,x,z,o)=>add(W,id,Object.assign({shell:true,s:[2,1],h:1.6,p:[x,0,z]},o||{}));
+const sheet=(W,id,x,y,z,o)=>add(W,id,Object.assign({shell:true,s:[2,2],h:0.3,p:[x,y,z]},o||{}));
+// 智能决策等级 L1–L5：五级磨砂台阶，左低右高；黄线固定夹在 L3、L4 之间（x=LINE_X）
+const STAIR_X=k=>-4+k*5;
+const LINE_X=(STAIR_X(2)+STAIR_X(3))/2;
+const STAIR_NAMES=['提醒','辅助','待批','自动加叫人','全自动'];
+function stairs(W,o){o=o||{};for(let k=0;k<5;k++)for(let j=0;j<=k;j++)add(W,'st'+k+'-'+j,{shell:true,s:[4,4],p:[STAIR_X(k),j*L,0]});if(o.line)yLine(W,'yl',LINE_X,o.z0==null?-4:o.z0,o.z1==null?9:o.z1)}
+const onStair=(k,dx=0,dz=0)=>[STAIR_X(k)+dx,(k+1)*L,dz];
+const STAIR_TAGS=STAIR_NAMES.map((n,k)=>({at:[STAIR_X(k),-0.1,2.6],cls:'dn ex lv',h:'<b>L'+(k+1)+'</b>'+n}));
+// 三站舞台（全场统一坐标）：Plan 左 / Exec 中 / 复盘 右，站间地上一行灰钉
+const ST={P:[-14,0],E:[0,0],R:[14,0]};
+const ST_NAME={P:'Plan',E:'Exec',R:'复盘'};
+function stations(W,which){which=which||'PER';for(const k of which){const [x,z]=ST[k];add(W,'stb-'+k,{shell:true,s:[8,6],h:0.35,p:[x,0,z]})}
+ if(which.length>1){const pts=[];if(which.includes('P')&&which.includes('E'))pts.push([ST.P[0]+5,ST.E[0]-5]);if(which.includes('E')&&which.includes('R'))pts.push([ST.E[0]+5,ST.R[0]-5]);
+  pts.forEach(([a,b],j)=>{for(let x=a,i=0;x<=b+1e-6;x+=1.5,i++)nail(W,'stp'+j+'-'+i,'grey',x,0,0,{h:0.2})})}}
+const stTag=k=>({at:[ST[k][0],-0.1,ST[k][1]+3.6],cls:'dn ex',h:'<b>'+ST_NAME[k]+'</b>'});
+const stOn=(k,dx=0,dz=0)=>[ST[k][0]+dx,0.35,ST[k][1]+dz];   // 站台面上的落点
+// 十格条：10 块黄色扁砖排一行（= 我的全部工作），第 3 块半高；适合开头立起、结尾原样拿回做首尾呼应。o.code='blue' 时前 3 块改色
+function tenBar(W,id,x,z,o){o=o||{};for(let i=0;i<10;i++)add(W,id+i,{c:(i<3&&o.code)?o.code:'yellow',s:[2,2],h:i===2?0.3:0.6,p:[x+i*2.1,0,z+(i<3&&o.back?-o.back:0)]})}
+const tenBarTags=(x,z,a,b)=>[{at:[x+2.1,-0.1,z+1.6],cls:'dn ex',h:a},{at:[x+5*2.1+2.1,-0.1,z+1.6],cls:'dn ex',h:b}];
+// 大数字 + 小标签：size=''（54px）| 'big'（110px）；align=''居中在上方 | 'l' 左齐 | 'r' 右齐
+const bigTag=(at,num,label,size,align)=>({at,cls:[size||'',align||''].join(' ').trim(),h:'<b>'+num+'</b>'+(label?'<small>'+label+'</small>':'')});
+const sayTag=(at,txt,col)=>({at,cls:'q',h:col?'<span style="color:'+col+'">'+txt+'</span>':txt});   // 气泡/引语
+
+// 三格牌：放在 say.k。状态 off 虚线 / red 当前问题 / past-red 讲过的问题 / green 当前解法 / past-green 讲过的解法 / rg 当前解法（左挂缩小红牌 → 绿）
+const TRI='一二三';
+function triBox(k,st,z){z=z||36;const P={red:['#EA4335','#fff','#C5362A'],green:['#2FB457','#fff','#1E8E3E']};let css;
+ if(st==='off')css='background:transparent;color:#B7BDC5;border:2px dashed #C4C9D0';
+ else{const c=P[st.replace('past-','')];css='background:'+c[0]+';color:'+c[1]+';border:2px solid '+c[2]+(st.startsWith('past')?';opacity:.42':'')}
+ return '<i class="tb'+(z<30?' sm':'')+'" style="font-style:normal;display:inline-block;box-sizing:border-box;width:'+z+'px;height:'+z+'px;line-height:'+(z-4)+'px;text-align:center;border-radius:'+Math.round(z/5)+'px;font-size:'+Math.round(z*0.56)+'px;font-weight:700;text-shadow:none;vertical-align:middle;'+css+'">'+TRI[k]+'</i>'}
+const triCell=(k,st,z)=>st==='rg'?'<span style="display:inline-flex;align-items:center;gap:4px">'+triBox(k,'red',Math.round((z||36)*0.67))+'<span style="color:#5F6368;font-size:22px">→</span>'+triBox(k,'green',z)+'</span>':triBox(k,st,z);
+const tri=(states,label)=>'<span style="display:inline-flex;gap:8px;align-items:center;vertical-align:middle">'+states.map((st,k)=>triCell(k,st)).join('')+'</span>'+(label?'<span style="margin-left:14px">'+label+'</span>':'');
+const triTag=(k,st,at,name)=>({at,cls:'dn ex',h:triCell(k,st,40)+(name?'<span style="display:block;margin-top:6px;color:#202124;font-weight:600">'+name+'</span>':'')});
+// Plan → Exec → 复盘 角标：n=当前站 0/1/2，n=-1 全部平铺
+const LOOP=['Plan','Exec','复盘'];
+const loopK=(n,txt)=>LOOP.slice(0,n<0?3:n+1).map((x,i)=>i===n?'<span style="display:inline-block;border:2px solid #202124;border-radius:6px;padding:0 10px;color:#202124;font-weight:700">'+x+'</span>':'<span style="color:'+(n<0?'#202124':'#9AA0A6')+'">'+x+'</span>').join('<span style="color:#BDC1C6"> → </span>')+(txt?'<span style="margin-left:14px">'+txt+'</span>':'');
+
+/* ============ 道具库（可删可改） ============ */
+// 网：几台电脑（深灰）+ 旁边干活的 AI（蓝）+ 地上的连线（灰钉）
+const NODES={hub:[2,-1],air:[-11,1],pc:[13,0],ph:[-3,9]};
+const AGS={hub:[[-1.6,0.6],[5.6,0.4]],air:[[-14.6,2.6],[-7.4,3]],pc:[[10.4,3],[16,2.4]]};
+function team(W){add(W,'n-hub',{c:'grey',s:[4,4],h:1.1,p:[2,0,-1]});
+ add(W,'n-air',{c:'grey',s:[6,4],h:0.35,p:[-11,0,1.6],r:10});add(W,'n-air2',{c:'grey',s:[6,1],h:3.6,p:[-11.3,0.35,-0.4],r:10});
+ add(W,'n-pc',{c:'grey',s:[2,4],h:4.6,p:[13,0,0],r:-8});
+ add(W,'n-ph',{c:'grey',s:[2,1],h:2.8,p:[-3,0,9],r:15});
+ for(const k in AGS)AGS[k].forEach((p,i)=>aiB(W,'ag-'+k+i,p[0],p[1],{r:(i?12:-10)}));
+ const link=(id,A,B)=>{const dx=B[0]-A[0],dz=B[1]-A[1],len=Math.hypot(dx,dz),n=Math.floor(len/1.5);for(let i=2;i<n-1;i++){const t=i/n;add(W,'ln'+id+i,{c:'grey',s:[1,1],h:0.2,p:[A[0]+dx*t,0,A[1]+dz*t]})}};
+ link('a',NODES.hub,NODES.air);link('p',NODES.hub,NODES.pc);link('m',NODES.hub,NODES.ph)}
+// 每台电脑上方浮一块透明 2×2（= 一个项目）
+const PROJ={hub:[2,3.4,-1],air:[-11.3,5.4,-0.4],pc:[13,6.2,0]};
+function teamProjects(W){for(const k in PROJ)add(W,'pj-'+k,{shell:true,s:[2,2],p:PROJ[k],hover:1})}
+/* ============ 积木成楼（封面与收尾同一座）：全磨砂白；塔脚站「我」，地上三块蓝砖 ============ */
+function tower(W,o){o=o||{};let k=0;const main=[[-1,-1],[1,-1],[-1,1],[1,1]];
+ for(let lv=0;lv<9;lv++)main.forEach(([x,z])=>add(W,'b'+(k++),{shell:true,s:[2,2],p:[x,lv*L,z]}));
+ for(let lv=0;lv<4;lv++)[[3,-1],[3,1]].forEach(([x,z])=>add(W,'b'+(k++),{shell:true,s:[2,2],p:[x,lv*L,z]}));
+ add(W,'b'+(k++),{shell:true,s:[2,4],p:[0.6,9*L,0],r:90});
+ if(o.ai!==false)[[-5.6,0.3,4.6],[-3.2,0.3,6.0],[-0.4,0.3,6.6]].forEach((p,i)=>add(W,'ai-c'+i,{c:'blue',s:[2,2],p,r:8-i*6,lean:1,hover:1}));
+ if(o.me!==false)me(W,4.6,4.2,{r:-12})}
+
+/* ============ 样片 helpers（新片照这个写法：一组拍子一段，名字加自己组的前缀，如 g3_） ============ */
+// 成对的「问题拍 / 解法拍」共用同一个站台、同一批槽位、同一个机位，只改一处
+const d_PX=ST.P[0],d_RZ=-6.4,d_NZ=-4.0;              // 站台 x / 立板 z / 绿钉 z
+const d_RX=i=>d_PX-0.5-i*1.5;                          // 第 i 个立板槽位的 x
+const d_AI=[d_PX+1.2,0.6],d_ME=[d_PX+4.8,d_RZ];       // 蓝砖 / 「我」的固定站位
+function d_stage(W){stations(W,'P');aiB(W,'d_ai',d_AI[0],d_AI[1],{p:[d_AI[0],0.35,d_AI[1]],r:-8});me(W,d_ME[0],d_ME[1],{r:-10})}
+// 问题：10 块一起来、检查全过（绿钉），再从左往右倒下变红（fall/tilt/fd/fc）
+function d_fallRow(W){for(let i=0;i<10;i++){const x=d_RX(i);add(W,'d_b'+i,{c:'red',fc:'clear',s:[2,1],h:3.2,p:[x,0,d_RZ],r:90,tilt:76,fall:1,fd:1600+(9-i)*110});nail(W,'d_ok'+i,'green',x,0,d_NZ,{h:0.3})}}
+// 解法：同一批槽位，一块一块来（dl=入场延时毫秒），每块顶上落黄钉；最后一块刚到、还没点头
+function d_oneByOne(W,n,t0,gap){for(let i=0;i<=n;i++){const x=d_RX(i),t=t0+i*gap;add(W,'d_s'+i,{shell:true,s:[2,1],h:3.2,p:[x,0,d_RZ],r:90,dl:t});if(i<n)nod(W,'d_sok'+i,x,3.2,d_RZ,{dl:t+1000})}}
+// 比例：10×10 砖田，一块 = 1%，蓝的那一角略微拉开
+const d_GX=c=>-6+c*1.25,d_GZ=r=>-6+r*1.25;
+function d_grid(W,nBlueCols,nBlueRows){for(let r=0;r<10;r++)for(let c=0;c<10;c++){const blue=c<nBlueCols&&r>=10-nBlueRows;add(W,'d_m'+(r*10+c),{c:blue?'blue':'yellow',s:[1,1],h:0.6,p:[d_GX(c)-(blue?0.5:0),0,d_GZ(r)+(blue?0.6:0)]})}}
+// 致谢页的二维码：传 data URI（scripts/deck.py datauri 图片路径）；不传时画一个虚线占位框
+const QR=uri=>uri?'<img src="'+uri+'" alt="二维码" style="display:block;width:250px;height:250px;margin-top:16px;padding:14px;background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.08)">':'<span style="display:block;width:250px;height:250px;margin-top:16px;border:2px dashed #C4C9D0;border-radius:14px;line-height:250px;text-align:center;font-size:20px;color:#9AA0A6">二维码</span>';
+
+/* ============ 步骤：一步 = 讲者按一下。{ch 章节号, cam 机位, say 屏幕字, op 摆积木, tags 场上标签, n 口播全文} ============
+   - op 一律以 clear(W) 开头，自己摆全整个场景；想让某块砖从上一步平移过来，就在两步里用同一个 id
+   - say.m = 讲稿的字幕两行（一字不改）；say.k = 上方小行，只放进度牌（tri / loopK）；say.s 尽量留空
+   - tags 每步不超过 4 个（lv 类的台阶名是造型自带的，不计），字号不小于 22px；at=[x,y,z] 是场景里的锚点
+   - n 放这一拍的口播全文，演示时按 N 显示 */
+const STEPS=[
+/*@1*/
+{ch:0,cam:'heroC',lean:1,lp:[-16,20],say:{cls:'title cover',m:'<span class="l1">副标题或上半句</span><br>演讲标题',s:'一句话交代背景<br><b>全场要回答的那个问题</b>',f:'日期 · 讲者'},
+  op:W=>{clear(W);tower(W)},
+  n:"封面。第一句话抛出全场要回答的那个问题，结尾回到它作答。每一步的 n 放这一拍的口播全文。"},
+/*@2*/
+{ch:0,cam:'ten',say:{k:'上方小行：可空',m:'主字幕第一行，不超过 12 个字<br>主字幕第二行',s:''},
+  op:W=>{clear(W);me(W,-11.2,6.6);for(let i=0;i<4;i++)add(W,'pile'+i,{shell:true,s:[2,2],p:[-0.5,i*L,1.6]});[[7.6,-0.6],[8.2,3.6],[11,-2.4],[13.8,-0.6],[14.2,3.6],[11,5.4]].forEach((q,i)=>aiB(W,'crew'+i,q[0],q[1]))},
+  tags:[meTag(-11.2,6.6,'脚下一行：我是谁'),bigTag([-0.5,6.4,1.6],'大数字','下面配一行小标签'),bigTag([11,4.2,1.6],'12 个','数字上屏，口播不念')],
+  n:"自我介绍。每个身份一件道具、一个标签；数字放在画面上，口播只说观众不用解释就懂的。"},
+/*@3*/
+{ch:1,cam:'vocab',say:{k:'视觉词汇表：全场不许换',m:'一种颜色只有一个意思<br>一种形状只有一个意思',s:''},
+  op:W=>{clear(W);me(W,-12,4);aiB(W,'v_ai',-7,4);qaP(W,'v_qa',-1,4);job(W,'v_ok',5,4);nail(W,'v_okn','green',5,1.6,4);add(W,'v_bad',{c:'red',s:[2,1],h:1.6,p:[10,0,4],r:90,tilt:76});
+    arch(W,'v_ar',-8,-4,{h:4,ok:1});barG(W,'v_hk',5,-4,{len:7})},
+  tags:[meTag(-12,4,'黄 · 唯一有头'),{at:[-7,-0.1,5.5],cls:'dn ex',h:'<b>干活的 AI</b>蓝'},{at:[-1.6,-0.1,5.5],cls:'dn ex',h:'<b>验收的 AI</b>品红 · 永远在隔墙右边'},{at:[5,-0.1,5.5],cls:'dn ex',h:'<b>通过</b>绿钉'},{at:[10.4,-0.1,5.5],cls:'dn ex',h:'<b>被否掉</b>倒下变红'},{at:archTop(-8,-4,4),cls:'ex',h:'<b>人的卡口</b>黄钉 = 我点过头'},{at:[5,3.4,-4],cls:'ex',h:'<b>程序机关</b>深灰拦杆'}],
+  n:"这一步是图例，所以标签超过了 4 个；正片每步不超过 4 个。动手前先把词汇表定死：我、干活的 AI、验收的 AI 各长什么样，绿、红、黄、灰各只有一个意思。静音读图测的就是这个。"},
+/*@4*/
+{ch:2,cam:'stP',say:{k:tri(['red','off','off'],'问题一'),m:'问题拍：一个问题只配一个例子<br>例子不带背景，一眼看懂',s:''},
+  op:W=>{clear(W);d_stage(W);d_fallRow(W)},
+  tags:[{at:[d_RX(4.5),4.2,d_RZ],cls:'q',h:'交上来的第一版'},{at:[d_RX(9)-1.2,0.2,d_NZ],cls:'r ex',h:'<span style="color:#1E8E3E;font-weight:600">检查全过</span>'},meTag(d_ME[0],d_ME[1],'整版否掉')],
+  n:"问题拍。十块立板先全部通过检查，再一块块倒下变红：检查全过，但我整版否掉。上方的三格牌告诉观众现在讲到第几个问题。"},
+/*@5*/
+{ch:3,cam:'stP',say:{k:tri(['rg','off','off'],'解法一'),m:'解法拍：同机位、同道具<br>只改一处，一眼对上',s:''},
+  op:W=>{clear(W);d_stage(W);d_oneByOne(W,4,1200,1400)},
+  tags:[{at:[d_RX(2),5.0,d_RZ],cls:'q',h:'一次一小块，我看完再做下一块'},meTag(d_ME[0],d_ME[1])],
+  n:"解法拍。站台、蓝砖、我、立板槽位都和问题拍一样，只改一处：一块一块来，每块落一颗黄钉，没有一块倒下。问题和解法一一对应，观众不用听也能对上。"},
+/*@6*/
+{ch:3,cam:'lv',say:{k:tri(['past-green','rg','off'],'解法二'),m:'有名字的概念，给它一个固定造型<br><span style="font-size:64px;line-height:1.25">全场唯一金句</span>',s:''},
+  op:W=>{clear(W);stairs(W,{line:true});aiB(W,'lv_ai',0,0,{p:onStair(3)});me(W,LINE_X-2.6,10.4)},
+  tags:STAIR_TAGS.concat([meTag(LINE_X-2.6,10.4,'黄线 = 我划的线')]),
+  n:"概念拍。想让观众带走的概念，要有名字、有固定造型，全场出现三次：前面埋一句，这里正式命名，结尾回扣。金句全场只留一句，原样用。"},
+/*@7*/
+{ch:3,cam:'grid',say:{k:tri(['past-green','past-green','rg'],'解法三'),m:'数据拍：一个解法配一个数<br>数字做成画面，不靠嘴念',s:''},
+  op:W=>{clear(W);d_grid(W,5,5)},
+  tags:[bigTag([d_GX(0)-2.4,0.4,d_GZ(7.5)],'25%','蓝的这一角','big','r'),bigTag([d_GX(6.5),2.6,d_GZ(2)],'四分之三','其余全是黄的'),{at:[d_GX(9)+1.2,-0.1,d_GZ(9)+1],cls:'dn ex',h:'一格 = 1%'}],
+  n:"数据拍。比例用砖田的面积说话，大数字挂在对应的那一片旁边；画面上的比例必须和数字对得上。"},
+/*@8*/
+{ch:4,cam:'build2',lean:1,lp:[14,14],op:W=>{clear(W);tower(W)},say:{cls:'title',k:'谢谢',m:'讲者',s:'一句邀请语：想聊什么的人来找我<br>扫码加我微信'+QR('')},
+  n:"致谢页。和封面是同一座塔，首尾呼应。二维码只留码本体，放在白底圆角卡片里。"}
+];
+const CHAPTERS=['开场','词汇','问题','解法','收尾'];
+const PREVIEW=false;   // deck.py part 生成片段预览时改成 true：第一步、最后一步不按封面和致谢处理
+
+
+/* ============ 世界计算（确定性） ============ */
+function world(n){ri=0;const W={};for(let i=0;i<n;i++){const s=STEPS[i];if(s.op0)s.op0(W);if(s.op)s.op(W)}return W}
+
+/* ============ three.js ============ */
+const mnavC=document.querySelector('#mnav .c'),mprev=document.getElementById('mprev'),mnext=document.getElementById('mnext');
+const stageEl=document.getElementById('stage'),sayEl=document.getElementById('say'),tagsEl=document.getElementById('tags'),spineEl=document.getElementById('spine'),countEl=document.getElementById('count');
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let THREE=null;
+try{const u=URL.createObjectURL(new Blob([document.getElementById('three-src').textContent],{type:'text/javascript'}));THREE=await import(u);URL.revokeObjectURL(u)}catch(e){console.error(e)}
+let renderer=null;
+if(THREE){try{renderer=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true,powerPreference:'high-performance'})}catch(e){renderer=null}}
+if(!renderer){document.getElementById('nogl').style.display='block'}
+
+const MOB={z:1.7,el:6,elStep:8,elMax:62,az:[0,-20,20,-40,40],fill:0.86,mx:0.05,mt:0.03,mb:0.03,g:0},MOBCAM={};   // 手机竖屏取景参数与按机位的缓存，见下方「手机竖屏取景」
+let W3=window.__SW||1600,H3=window.__GH||window.__SH||900,MOB0=!!window.__MOB;
+const MATV=+(new URLSearchParams(location.search).get('mat')||2);
+let scene,cam,meshes={},shadows={};
+const BG=0xF4F6F9;
+const PAL={glass:{c:0xF3F8FF,d:40},red:{c:0xEA4335,d:2.8},grey:{c:0x9AA6B5,d:2.2},blue:{c:0x4285F4,d:2.6},purple:{c:0xD02EC8,d:2.6},yellow:{c:0xFFDA47,d:9},green:{c:0x2FB457,d:3.8},clear:{c:0xDCE4ED,d:5}};
+if(renderer){
+ renderer.setPixelRatio(Math.min(devicePixelRatio*(window.__scale||1),1.6));renderer.setSize(W3,H3,false);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=MATV>=2?1.05:1.02;
+ if('transmissionResolutionScale' in renderer)renderer.transmissionResolutionScale=MATV>=2?1:0.6;
+ scene=new THREE.Scene();scene.background=new THREE.Color(BG);scene.fog=new THREE.Fog(BG,150,280);
+ cam=new THREE.PerspectiveCamera(26,W3/H3,0.5,300);
+ function fitCam(){const a=W3/H3,B=16/9,Z=window.__MOB?MOB.z:1;cam.aspect=a;cam.fov=a<B?2*Math.atan(Math.tan(13*Math.PI/180)*B/a/Z)*180/Math.PI:26;cam.updateProjectionMatrix()}fitCam();
+ window.__onfit=()=>{W3=window.__SW||1600;H3=window.__GH||window.__SH||900;if(renderer){renderer.setSize(W3,H3,false);fitCam();for(const k in MOBCAM)delete MOBCAM[k];if(!!window.__MOB!==MOB0){MOB0=!!window.__MOB;try{if(cur)go(cur,true)}catch(e){}}if(typeof placeTags==='function')placeTags();if(typeof kick==='function')kick()}};
+ const es=new THREE.Scene();const room=new THREE.Mesh(new THREE.BoxGeometry(30,18,30),new THREE.MeshBasicMaterial({color:0xE6EAF0,side:THREE.BackSide}));room.position.y=6;es.add(room);
+ const pn=(w,h,p,r,v)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(v[0],v[1],v[2]),side:THREE.DoubleSide}));m.position.set(...p);m.rotation.set(...r);es.add(m)};
+ pn(14,14,[0,14.8,0],[Math.PI/2,0,0],[3.2,3.2,3.3]);pn(8,10,[-10,6,-9],[0,Math.PI/4,0],[4.4,4.3,4.1]);pn(6,9,[11,5,8],[0,-Math.PI*0.75,0],[2.3,2.6,3.2]);
+ pn(26,2.4,[0,1.2,-14.8],[0,0,0],[0.40,0.44,0.52]);pn(26,2.4,[-14.8,1.2,0],[0,Math.PI/2,0],[0.46,0.50,0.58]);
+ if(MATV>=2){ // 棚拍：大顶灯 + 两条窄长灯条打出亮棱，前低处一块黑旗压出暗棱
+  pn(16,16,[0,14.6,0],[Math.PI/2,0,0],[9,9,9.2]);pn(9,11,[-12,7,9],[0,Math.PI*0.25+Math.PI/2,0],[10,9.8,9.4]);
+  pn(0.7,12,[13,6,-5],[0,-Math.PI/2.4,0],[16,16,16.5]);pn(0.6,10,[-5,6,13.5],[0,Math.PI,0],[13,13,13.5]);
+  pn(18,3.2,[2,1.6,14.6],[0,Math.PI,0],[0.05,0.055,0.06]);pn(3,10,[14.6,5,6],[0,-Math.PI/2,0],[0.08,0.08,0.09])}
+ const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(es,0.03).texture;pm.dispose();
+ const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(-11,16,-9);scene.add(key);
+ scene.add(new THREE.HemisphereLight(0xffffff,0xE6E8EC,0.5));const rim=new THREE.DirectionalLight(0xF2F6FF,0.8);rim.position.set(6,7,-6);scene.add(rim);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshBasicMaterial({color:BG,toneMapped:false}));floor.rotation.x=-Math.PI/2;floor.position.y=-0.001;scene.add(floor);
+}
+const LIGHT=THREE?new THREE.Vector3(-0.42,1.0,-0.36).normalize():null;
+
+function mergeGeos(list){let n=0;const gs=list.map(g=>{g=g.index?g.toNonIndexed():g;if(!g.attributes.normal)g.computeVertexNormals();n+=g.attributes.position.count;return g});
+ const pos=new Float32Array(n*3),nor=new Float32Array(n*3);let o=0;for(const g of gs){pos.set(g.attributes.position.array,o*3);nor.set(g.attributes.normal.array,o*3);o+=g.attributes.position.count}
+ const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.BufferAttribute(pos,3));out.setAttribute('normal',new THREE.BufferAttribute(nor,3));return out}
+function rrect(w,d,r,path){const p=path||new THREE.Shape(),x0=-w/2,y0=-d/2;p.moveTo(x0+r,y0);p.lineTo(x0+w-r,y0);p.quadraticCurveTo(x0+w,y0,x0+w,y0+r);p.lineTo(x0+w,y0+d-r);p.quadraticCurveTo(x0+w,y0+d,x0+w-r,y0+d);p.lineTo(x0+r,y0+d);p.quadraticCurveTo(x0,y0+d,x0,y0+d-r);p.lineTo(x0,y0+r);p.quadraticCurveTo(x0,y0,x0+r,y0);return p}
+const upG=(g,y)=>{g.rotateX(-Math.PI/2);g.translate(0,y||0,0);return g};
+let STUD=null;
+function stud(){if(!STUD){const r=0.3,h=0.18;STUD=new THREE.LatheGeometry([new THREE.Vector2(r*1.03,0),new THREE.Vector2(r,0.02),new THREE.Vector2(r,h-0.035),new THREE.Vector2(r-0.035,h),new THREE.Vector2(0,h)],18)}return STUD.clone()}
+const GC={};// 几何缓存按 MATV 区分
+let SI=0;
+function brickGeo(w,d,h){const k=w+'x'+d+'x'+h;if(GC[k])return GC[k];
+ const sw=w-0.05,sd=d-0.05,t=0.15,top=Math.min(MATV>=2?0.26:0.22,h*0.45),bv=MATV>=2?0.08:0.045,cr=MATV>=2?0.16:0.1,parts=[];
+ if(h>0.5){const wall=rrect(sw,sd,cr);wall.holes.push(rrect(sw-2*t,sd-2*t,0.05,new THREE.Path()));parts.push(upG(new THREE.ExtrudeGeometry(wall,{depth:h-top,bevelEnabled:false,curveSegments:5})));
+  parts.push(upG(new THREE.ExtrudeGeometry(rrect(sw-2*bv,sd-2*bv,Math.max(0.04,cr-bv)),{depth:top-2*bv,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:3,curveSegments:5}),h-top+bv));
+  if(w>1&&d>1&&h<1.3)for(let i=1;i<w;i++)for(let j=1;j<d;j++){const ring=new THREE.Shape();ring.absarc(0,0,0.33,0,Math.PI*2);const ho=new THREE.Path();ho.absarc(0,0,0.25,0,Math.PI*2,true);ring.holes.push(ho);const tb=upG(new THREE.ExtrudeGeometry(ring,{depth:h-top,bevelEnabled:false,curveSegments:14}));tb.translate(i-w/2,0,j-d/2);parts.push(tb)}}
+ else parts.push(upG(new THREE.ExtrudeGeometry(rrect(sw-2*bv,sd-2*bv,Math.max(0.04,cr-bv)),{depth:h-2*bv,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:3,curveSegments:5}),bv));
+ if(w*d<=16)for(let i=0;i<w;i++)for(let j=0;j<d;j++){const s=stud();s.translate(i-w/2+0.5,h,j-d/2+0.5);parts.push(s)}
+ const g=mergeGeos(parts);g.translate(0,0.004,0);return GC[k]=g}
+function setMat(m,c,shell){if(!PAL[c])throw new Error('颜色键 '+c+' 不存在（可用：'+Object.keys(PAL).join(' ')+'）');const P=PAL[shell?'clear':c],col=new THREE.Color(P.c);
+ if(shell&&c!=='clear')col.lerp(new THREE.Color(PAL[c].c),0.5);
+ m.color.copy(col).lerp(new THREE.Color(0xffffff),shell?0.35:(c==='yellow'?0.1:0.08));m.attenuationColor.copy(col);m.attenuationDistance=shell?4.5:P.d;m.roughness=MATV>=2?(shell?0.34:(c==='glass'?0.03:c==='clear'?0.1:0.08)):(shell?0.42:(c==='glass'?0.04:c==='clear'?0.2:0.16));m.transmission=1;m.envMapIntensity=MATV>=2?(c==='glass'?2.0:1.6):(c==='glass'?1.8:1.25);m.thickness=c==='glass'?1.6:(MATV>=2?1.4:0.9);if(MATV>=2&&!shell&&c!=='glass'&&c!=='clear')m.attenuationDistance=P.d*1.5;if(MATV>=3){if(!shell&&c!=='glass'&&c!=='clear'){m.attenuationDistance=P.d*3.2;m.color.copy(col).lerp(new THREE.Color(0xffffff),0.02)}m.roughness=shell?0.24:(c==='glass'?0.02:0.04);m.envMapIntensity=2.3;if('iridescence' in m){m.iridescence=c==='glass'||c==='clear'?0.35:0.12;m.iridescenceIOR=1.3}if('dispersion' in m)m.dispersion=1.0;m.specularIntensity=1}if(MATV>=4){m.transmission=0;m.transparent=true;m.depthWrite=false;m.color.copy(col);if(shell){m.color.lerp(new THREE.Color(0xffffff),0.55);m.opacity=0.62;m.roughness=0.32}else if(c==='glass'||c==='clear'){m.color.set(0xEAF2FF);m.opacity=0.22;m.roughness=0.03}else{m.opacity=0.72;m.roughness=0.05;m.color.offsetHSL(0,0.05,-0.02)}m.envMapIntensity=2.4;m.clearcoat=1;m.clearcoatRoughness=0.02;m.iridescence=0}}
+function makeMat(c,shell){const m=new THREE.MeshPhysicalMaterial({transmission:1,thickness:MATV>=2?1.4:0.9,ior:1.49,clearcoat:1,clearcoatRoughness:MATV>=2?0.02:0.06,specularIntensity:1,envMapIntensity:1.25,side:THREE.DoubleSide});if(MATV>=2&&'dispersion' in m)m.dispersion=0.45;setMat(m,c,shell);return m}
+const SH_VS='varying vec2 vUv;void main(){vUv=uv;\n#ifdef USE_INSTANCING\ngl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0);\n#else\ngl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);\n#endif\n}';
+const SH_FS='uniform vec3 tint;uniform float k;varying vec2 vUv;void main(){vec2 p=abs(vUv-0.5)*2.0;float d=length(max(p-vec2(0.42),0.0))+min(max(p.x-0.42,p.y-0.42),0.0);float s=1.0-smoothstep(0.0,0.55,d);gl_FragColor=vec4(mix(vec3(1.0),tint,clamp(s*k,0.0,1.0)),1.0);}';
+let SH_GEO=null;
+function shGeo(){if(!SH_GEO){SH_GEO=new THREE.PlaneGeometry(1,1);SH_GEO.rotateX(-Math.PI/2)}return SH_GEO}
+function shMat(){return new THREE.ShaderMaterial({uniforms:{tint:{value:new THREE.Color()},k:{value:0.5}},vertexShader:SH_VS,fragmentShader:SH_FS,transparent:true,depthWrite:false,blending:THREE.MultiplyBlending,premultipliedAlpha:true})}
+function makeShadow(){const m=new THREE.Mesh(shGeo(),shMat());m.renderOrder=1;scene.add(m);return m}
+
+const AX=THREE?new THREE.Vector3():null;
+
+/* ============ 顺着你：鼠标在地上的点 ============ */
+const LEAN={on:0,pt:THREE?new THREE.Vector3(14,0,10):null,moved:0,live:false,demo:[14,10]};
+function leanTarget(x,z){const dx=LEAN.pt.x-x,dz=LEAN.pt.z-z,d=Math.hypot(dx,dz)||1;const rest=LEAN.moved&&performance.now()-LEAN.moved>2600;const a=rest?0:0.15*Math.min(1,10/(d+4))+0.035;return {a,ax:dz/d,az:-dx/d,d}}
+
+/* ============ 机位 ============ */
+// 机位：t=看向哪一点，az/el=水平角/俯角（度），d=距离，o=整个画面横移（负数=场景靠右，给左下字幕让位），spin=慢转；m:{t,az,el,d,o}=只在手机竖屏生效的机位（不写就自动取景，见「手机竖屏取景」）
+const CAMS={
+ heroC:{t:[-0.6,5.4,1.6],az:26,el:8,d:44,o:-8.6},     // 封面：塔在右，大标题在左
+ wide:{t:[2,0,-1],az:20,el:30,d:80,o:-9},             // 大全景
+ mid:{t:[3.5,1,-2],az:20,el:24,d:30,o:-5},            // 中景
+ low:{t:[-0.2,0.2,2],az:6,el:9,d:19,o:-3.2},          // 贴地近景
+ top:{t:[1.5,0,0],az:8,el:52,d:56,o:-7},              // 俯视（地图感）
+ team:{t:[1,1,1],az:10,el:40,d:70,o:-8.5},            // 机器网全景
+ ten:{t:[3,1,2],az:14,el:26,d:56,o:-6},               // 一排东西 + 左前的「我」
+ st3:{t:[0,0.2,5.5],az:6,el:32,d:72,o:-5},            // 三站全景
+ stP:{t:[-14,1.2,0.5],az:14,el:24,d:34,o:-5},         // 左站中景（样片的问题/解法成对拍用它）
+ stE:{t:[0.6,1.6,0.5],az:14,el:24,d:34,o:-2.5},       // 中站中景
+ stR:{t:[14.6,1.6,0.5],az:14,el:24,d:36,o:-2.5},      // 右站中景
+ lv:{t:[6,2.4,2.5],az:10,el:32,d:52,o:-5.5},          // 五级台阶 + 黄线
+ vocab:{t:[-1,1,0.5],az:8,el:30,d:54,o:-3},           // 样片：词汇一览
+ grid:{t:[0,0.6,0],az:10,el:38,d:44,o:-6},            // 样片：10×10 砖田 + 大数字
+ build2:{t:[0,5,2],az:30,el:10,d:50,o:-9,spin:1}      // 致谢：塔慢转
+};
+const camOf=st=>window.__MOB&&st.mcam?st.mcam:st.cam;   // 竖屏时步可以用 mcam 换一个机位键
+function camPose(name,extraAz=0,extraEl=0,n=cur){const c0=CAMS[name];if(!c0)throw new Error('机位 '+name+' 不存在（CAMS 里没有这个键）');return poseOf(window.__MOB?mobCam(name,n):c0,extraAz,extraEl)}
+function poseOf(c,extraAz=0,extraEl=0){const az=(c.az+extraAz)*Math.PI/180,el=Math.max(4,Math.min(80,c.el+extraEl))*Math.PI/180;
+ const t=new THREE.Vector3(...c.t);const dir=new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));const p=t.clone().addScaledVector(dir,c.d);
+ const right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),dir).normalize();t.addScaledVector(right,c.o);p.addScaledVector(right,c.o);return {p,t}}
+/* ============ 手机竖屏取景 ============
+ 默认自动，按「连着用同一机位的一段步」取景（这一段里镜头不动，只有积木在变；隔开再用同一机位的另算一次）：收集这一段各步里、桌面画面看得见的积木角点和标签锚点；水平角在桌面值上试 MOB.az 几档（横排的景物转个角度，长边斜着进纵深，竖屏才铺得满），
+ 俯角从 el+MOB.el 起每档加 MOB.elStep 往上试（不超过 MOB.elMax）；挑景物铺满画面区高度 MOB.fill、两侧切得最少、离桌面机位最近的那组，再推拉、平移到景物左右各留 MOB.mx、上留 MOB.mt、下留 MOB.mb（标题拍的大字压在画面下部，按量出来的高度多留）。
+ 机位写了 m:{t,az,el,d,o} 就按 m 来（缺的沿用桌面值，o 缺省 0），不再自动。画面区尺寸一变缓存就清掉重算 */
+function mobCam(name,n){const c0=CAMS[name];if(c0.m)return MOBCAM[name]||(MOBCAM[name]=Object.assign({},c0,{o:0},c0.m));
+ let a=Math.max(1,Math.min(STEPS.length,n||1)),b=a;if(camOf(STEPS[a-1])!==name)a=b=0;else{while(a>1&&camOf(STEPS[a-2])===name)a--;while(b<STEPS.length&&camOf(STEPS[b])===name)b++}
+ const key=name+'@'+a;if(MOBCAM[key])return MOBCAM[key];
+ const run=STEPS.map((s,i)=>i+1).filter(k=>a?k>=a&&k<=b:camOf(STEPS[k-1])===name),P=mobPts(run),title=run.reduce((h,k)=>{const s=STEPS[k-1].say;return s&&s.cls&&s.cls.startsWith('title')?Math.max(h,sayBox(s)):h},0);let best=null;
+ if(P.all.length>1)for(const da of MOB.az)for(let el=Math.max(c0.el,Math.min(MOB.elMax,c0.el+MOB.el));;el+=MOB.elStep){const f=mobFit(c0,c0.az+da,Math.min(el,MOB.elMax),P,title);
+  f.score=2*Math.max(0,MOB.fill-f.fill)+f.crop+0.003*Math.abs(da)+0.003*(f.el-c0.el);if(!best||f.score<best.score)best=f;if(el>=MOB.elMax)break}
+ return MOBCAM[key]=Object.assign({},c0,{o:0},best?{t:best.t,az:best.az,el:best.el,d:best.d}:{el:c0.el+MOB.el})}
+function mobPts(run){const pts=[],tp=[],dc=new THREE.PerspectiveCamera(26,16/9,0.5,300),v=new THREE.Vector3();
+ const put=(x,y,z,tag)=>{v.set(x,y,z).project(dc);if(v.z<1&&Math.abs(v.x)<=1.02&&Math.abs(v.y)<=1.02){const q=new THREE.Vector3(x,y,z);if(tag){q.k=tag;tp.push(q)}else pts.push(q)}};
+ run.forEach(k=>{const st=STEPS[k-1],dp=poseOf(CAMS[st.cam]),W=world(k);dc.position.copy(dp.p);dc.lookAt(dp.t);dc.updateMatrixWorld();
+  for(const sp of Object.values(W)){const a=(sp.r||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),hw=sp.s[0]/2,hd=sp.s[1]/2;for(const [u,w] of [[-hw,-hd],[hw,-hd],[-hw,hd],[hw,hd]]){const x=sp.p[0]+u*ca+w*sa,z=sp.p[2]-u*sa+w*ca;put(x,sp.p[1],z);put(x,sp.p[1]+sp.h,z)}}
+  (st.tags||[]).forEach(tg=>{const c=' '+(tg.cls||'')+' ';put(...tg.at,/ dn /.test(c)?'d':/ [lr] /.test(c)?'m':'u');tp[tp.length-1]&&(tp[tp.length-1].h=/ big /.test(c)?110:/ q /.test(c)?34:/ lv /.test(c)?50:/ ex /.test(c)?58:66)})});return {all:pts,tags:tp}}
+// 一组水平角、俯角下的取景：纵向至少铺满 MOB.fill；横向能全装下就全装，装不下时宁可切掉两侧（标签锚点一定留在画面里，切的时候以标签为中心），crop = 被切掉的比例。
+// 标签按屏上固定高度（按 cls 估）算进景物（dn 往下挂、l/r 上下各半、其余往上）。纵向留白上下各半（MOB.g>0 时上多下少）
+function mobFit(c0,az,el,P,title){const a=az*Math.PI/180,e=el*Math.PI/180,dir=new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)),right=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),dir).normalize(),up=new THREE.Vector3().crossVectors(dir,right);
+ const tv=Math.tan(cam.fov*Math.PI/360),th=tv*cam.aspect,mb=title?Math.max(MOB.mb,(title+10+(window.__GB||0)-(window.__SH-window.__GT-H3))/H3+0.04):MOB.mb,aw=2*th*(1-2*MOB.mx),hT0=2*tv/H3,t=new THREE.Vector3(...c0.t),C=new THREE.Vector3(),r=new THREE.Vector3();let d=c0.d,crop=0,fill=0;
+ for(let it=0;it<12;it++){C.copy(t).addScaledVector(dir,d);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,u0=1e9,u1=-1e9;
+  const pr=q=>{r.subVectors(q,C);const z=-r.dot(dir);return z<0.5?null:[r.dot(right)/z,r.dot(up)/z]};
+  for(const q of P.all){const s=pr(q);if(!s)continue;x0=Math.min(x0,s[0]);x1=Math.max(x1,s[0]);y0=Math.min(y0,s[1]);y1=Math.max(y1,s[1])}
+  for(const q of P.tags){const s=pr(q);if(!s)continue;const hT=(q.h||66)*hT0,lo=q.k==='d'?s[1]-hT:q.k==='m'?s[1]-hT/2:s[1],hi=q.k==='d'?s[1]:q.k==='m'?s[1]+hT/2:s[1]+hT;
+   x0=Math.min(x0,s[0]);x1=Math.max(x1,s[0]);u0=Math.min(u0,s[0]);u1=Math.max(u1,s[0]);y0=Math.min(y0,lo);y1=Math.max(y1,hi)}
+  if(x1<x0)break;
+  const kW=(x1-x0)/aw,kV=(y1-y0)/(2*tv*(1-MOB.mt-mb)),kF=(y1-y0)/(2*tv*MOB.fill),kT=u1>u0?(u1-u0)/aw:0,k=Math.max(kV,kT,Math.min(kW,kF)),hw=aw*k/2;
+  let cx=(x0+x1)/2;if(kW>k){cx=u1>u0?(u0+u1)/2:cx;cx=Math.max(x0+hw,Math.min(x1-hw,cx))}crop=Math.max(0,kW/k-1);
+  fill=(y1-y0)/k/(2*tv);const free=Math.max(0,1-fill);let top=title?Math.max(MOB.mt,free-mb):Math.max(MOB.mt,(free+MOB.g)/2);if(free-top<mb)top=Math.max(0,free-mb);
+  t.addScaledVector(right,cx*d).addScaledVector(up,((y0+y1)/2-(1-2*(top+fill/2))*tv*k)*d);d=Math.max(c0.d*0.25,Math.min(c0.d*1.6,d*k))}
+ return {t:[t.x,t.y,t.z],d,az,el,crop,fill}}
+
+/* ============ 状态与过渡 ============ */
+let cur=0,anim=null,camFrom=null,camTo=null,camT=1,camT0=0,dragAz=0,dragEl=0,spinAz=0,lastSpin=0,stepT0=0;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const bounce=t=>{const n=7.5625,d=2.75;if(t<1/d)return n*t*t;if(t<2/d)return n*(t-=1.5/d)*t+.75;if(t<2.5/d)return n*(t-=2.25/d)*t+.9375;return n*(t-=2.625/d)*t+.984375};
+function ensureMesh(id,sp){let m=meshes[id];if(!m){m=new THREE.Mesh(brickGeo(sp.s[0],sp.s[1],sp.h),makeMat(sp.c,sp.shell));m.userData.id=id;scene.add(m);meshes[id]=m;shadows[id]=makeShadow();m.userData.sp=sp;m.userData.si=(SI++)%60;m.userData.lean={a:0,x:0,z:0}}return m}
+function place(m,p,r,tilt){m.position.set(p[0],p[1],p[2]);m.rotation.set((tilt||0)*Math.PI/180,r*Math.PI/180,(tilt||0)*0.4*Math.PI/180,'YXZ')}
+function updShadow(id){const m=meshes[id],s=shadows[id],sp=m.userData.sp;if(!s)return;const h=Math.max(0,m.position.y);const vis=m.visible&&m.userData.alpha>0.02&&m.scale.y>0.02;
+ if(!vis){s.visible=false;return}s.visible=true;const fx=-LIGHT.x/LIGHT.y,fz=-LIGHT.z/LIGHT.y;const hh=h+sp.h*0.5*m.scale.y;
+ s.position.set(m.position.x+fx*hh,0.03+m.userData.si*0.0004,m.position.z+fz*hh);const tl=Math.abs(sp.tilt||0)>45;
+ const sx=(tl?sp.h:sp.s[0])*1.15+hh*0.06,sz=sp.s[1]*1.15+hh*0.06;s.rotation.y=m.rotation.y;s.scale.set(sx*m.scale.x,1,sz*m.scale.z);
+ let col=new THREE.Color(PAL[sp.shell?'clear':sp.c].c),amt=sp.shell?0.18:0.62;const ff=m.userData.fcf;if(sp.fc&&ff!=null&&ff<1){const fs=sp.fshell!==false;col=new THREE.Color(PAL[fs?'clear':sp.fc].c).lerp(col,ff);amt=(fs?0.18:0.62)*(1-ff)+amt*ff}const mv=m.userData.mv;if(mv){col=new THREE.Color(PAL[mv.a.shell?'clear':mv.a.c].c).lerp(new THREE.Color(PAL[mv.b.shell?'clear':mv.b.c].c),mv.e);amt=(mv.a.shell?0.18:0.62)*(1-mv.e)+(mv.b.shell?0.18:0.62)*mv.e}s.material.uniforms.tint.value.copy(new THREE.Color(0xffffff).lerp(col,amt));s.material.uniforms.k.value=(0.5/(1+h*0.3))*m.userData.alpha}
+function dropMesh(id){const m=meshes[id];scene.remove(m);m.material.dispose();scene.remove(shadows[id]);shadows[id].material.dispose();delete meshes[id];delete shadows[id]}
+function applyInstant(W){for(const id of Object.keys(meshes))if(!W[id])dropMesh(id);
+ for(const [id,sp] of Object.entries(W)){if(sp.fc&&!PAL[sp.fc])throw new Error('颜色键 '+sp.fc+' 不存在（可用：'+Object.keys(PAL).join(' ')+'）');const m=ensureMesh(id,sp);if(m.userData.sp.s+''!==sp.s+''||m.userData.sp.h!==sp.h)m.geometry=brickGeo(sp.s[0],sp.s[1],sp.h);m.userData.sp=sp;setMat(m.material,sp.c,sp.shell);place(m,sp.p,sp.r,sp.tilt);m.scale.setScalar(1);m.visible=true;m.userData.alpha=1;m.userData.mv=null;m.userData.fcf=null;updShadow(id)}}
+
+function go(n,instant){n=Math.max(1,Math.min(STEPS.length,n));if(n===cur&&!instant)return;const prev=cur;cur=n;stepT0=performance.now();
+ const W=world(n);const step=STEPS[n-1];
+ if(location.hash!=='#'+n)history.replaceState(null,'','#'+n);
+ stageEl.classList.toggle('chrome-off',n===1&&!PREVIEW);stageEl.classList.toggle('last',n===STEPS.length&&!PREVIEW);drawSay(step,instant);drawSpine();countEl.textContent=n+' / '+STEPS.length;mnavC.textContent=(n===1&&!PREVIEW)?'轻点或左右滑动翻页':n+' / '+STEPS.length;mprev.disabled=n===1;mnext.disabled=n===STEPS.length;
+ LEAN.on=step.lean?1:0;LEAN.moved=0;if(renderer&&step.lp)LEAN.pt.set(step.lp[0],0,step.lp[1]);
+ if(!renderer)return;
+ const back=instant||REDUCED||n<prev;
+ if(anim){applyInstant(anim.W);anim=null}
+ const toCam=camPose(camOf(step));dragAz=0;dragEl=0;lastSpin=0;if(step.cam!==(STEPS[(prev||1)-1]||{}).cam||instant)spinAz=0;
+ if(back){applyInstant(W);cam.position.copy(toCam.p);camLook=toCam.t.clone();cam.lookAt(camLook);camT=1;camTo=toCam;drawTags(step);kick();return}
+ const tr=[];let i=0;
+ for(const id of Object.keys(meshes))if(!W[id]){const m=meshes[id];tr.push({id,kind:'out',from:m.position.clone(),delay:0})}
+ const newIds=Object.keys(W).filter(id=>!meshes[id]);
+ for(const [id,sp] of Object.entries(W)){
+  if(!meshes[id]){const m=ensureMesh(id,sp);m.userData.sp=sp;place(m,[sp.p[0],sp.p[1]+16,sp.p[2]],sp.r,sp.fall?0:sp.tilt);m.visible=false;m.userData.alpha=1;setMat(m.material,sp.fc||sp.c,sp.fc?(sp.fshell!==false):sp.shell);
+   tr.push({id,kind:'in',to:sp,delay:sp.dl!=null?sp.dl:step.assemble?Math.round(sp.p[1]/L)*170+newIds.indexOf(id)%16*18:Math.min(newIds.indexOf(id)*45,1400)});continue}
+  const m=meshes[id],o=m.userData.sp;
+  const moved=o.p+''!==sp.p+''||o.r!==sp.r||(o.tilt||0)!==(sp.tilt||0),recol=o.c!==sp.c||o.shell!==sp.shell,resz=o.s+''!==sp.s+''||o.h!==sp.h;
+  if(moved||recol||resz)tr.push({id,kind:'mv',from:{p:m.position.clone(),r:m.rotation.y*180/Math.PI,tilt:o.tilt||0,c:o.c,shell:o.shell},to:sp,resz,delay:Math.min((i++)*60,1400)});
+  else m.userData.sp=sp}
+ anim={t0:performance.now(),tr,W,dur:1100};
+ camFrom={p:cam.position.clone(),t:camLook.clone()};camTo=toCam;camT=0;camT0=performance.now();drawTags(step,true);kick()}
+let camLook=THREE?new THREE.Vector3():null;
+
+let raf=0;function kick(){if(!raf)raf=requestAnimationFrame(tick)}
+let PR=Math.min(devicePixelRatio*(window.__scale||1),1.6),lastT=0,slow=0,frames=0,ftSum=0;
+function perf(now){if(lastT&&now-lastT<200){const dt=now-lastT;frames++;ftSum+=dt;if(dt>26)slow++;else slow=Math.max(0,slow-1);if(slow>18&&PR>1){PR=Math.max(1,PR-0.35);renderer.setPixelRatio(PR);renderer.setSize(W3,H3,false);slow=0}}lastT=now}
+function tick(now){raf=0;let busy=false;perf(now);const step=STEPS[cur-1];
+ if(anim){const el=now-anim.t0;let all=true;
+  for(const t of anim.tr){const m=meshes[t.id];if(!m)continue;
+   if(t.kind==='in'){const sp=t.to,u=Math.max(0,Math.min(1,(el-t.delay)/900));if(u<1)all=false;m.visible=el>=t.delay;let tilt=sp.fall?0:sp.tilt;
+    if(sp.fall){const f=Math.max(0,Math.min(1,(el-t.delay-900-(sp.fd||0)-400)/520));if(f<1)all=false;tilt=sp.tilt*(f*f);m.userData.fcf=f;if(sp.fc)lerpMat(m.material,makeTmp(sp.fc,sp.fshell!==false),makeTmp(sp.c,sp.shell),f)}
+    place(m,[sp.p[0],sp.p[1]+16*(1-bounce(u)),sp.p[2]],sp.r,tilt)}
+   else if(t.kind==='out'){const u=Math.max(0,Math.min(1,el/700));if(u<1)all=false;const e=ease(u);m.position.y=t.from.y-e*0.4;m.scale.setScalar(Math.max(0.001,1-e));m.userData.alpha=1-e}
+   else{const u=Math.max(0,Math.min(1,(el-t.delay)/anim.dur));if(u<1)all=false;const e=ease(u),a=t.from,b=t.to;m.visible=true;m.scale.setScalar(1);m.userData.alpha=1;
+    if(t.resz&&u>0.5&&!t.swapped){m.geometry=brickGeo(b.s[0],b.s[1],b.h);m.userData.sp=Object.assign({},m.userData.sp,{s:b.s,h:b.h});t.swapped=1}
+    const lift=Math.sin(Math.PI*e)*Math.min(5,1.5+new THREE.Vector3(...b.p).distanceTo(a.p)*0.22);
+    place(m,[a.p.x+(b.p[0]-a.p.x)*e,a.p.y+(b.p[1]-a.p.y)*e+lift,a.p.z+(b.p[2]-a.p.z)*e],a.r+(b.r-a.r)*e,a.tilt+((b.tilt||0)-a.tilt)*e);
+    if(a.c!==b.c||a.shell!==b.shell){lerpMat(m.material,makeTmp(a.c,a.shell),makeTmp(b.c,b.shell),e);m.userData.mv={a,b,e}}
+    if(u>=1){m.userData.sp=b;m.userData.mv=null}}}
+  if(all){for(const t of anim.tr)if(t.kind==='out'&&meshes[t.id])dropMesh(t.id);applyInstant(anim.W);anim=null}else busy=true}
+ const st=(now-stepT0)/1000;
+ // 每步的小动作
+ if(!anim){for(const id in meshes){const m=meshes[id],sp=m.userData.sp;
+   if(sp.hover&&!REDUCED&&!sp.bob){m.position.y=sp.p[1]+Math.sin(now/900+sp.p[0])*0.06;busy=true}
+   if(sp.bob&&!REDUCED){m.position.y=sp.p[1]+Math.sin(now/650+sp.p[0])*0.18;busy=true}
+   if(sp.tremble&&!REDUCED){m.position.y=sp.p[1]+Math.sin(now/70)*0.05;m.rotation.z=Math.sin(now/55)*0.04;busy=true}
+   if(sp.sway&&!REDUCED&&st<6){const k=Math.exp(-st/1.6);m.rotation.x=Math.sin(st*3.2)*0.16*k;m.rotation.z=Math.cos(st*2.6)*0.1*k;busy=true}}
+  }
+ // 顺着你：单块砖
+ for(const id in meshes){const m=meshes[id],sp=m.userData.sp;if(!sp.lean)continue;const L0=m.userData.lean;const tg=leanTarget(m.position.x,m.position.z);const on=LEAN.on?1:0;
+  const kk=LEAN.live?0.05+0.035*((m.userData.si%3)/2):0.5;L0.a+=(tg.a*1.3*on-L0.a)*kk;L0.x+=(tg.ax-L0.x)*0.15;L0.z+=(tg.az-L0.z)*0.15;if(Math.abs(L0.a)>0.001){AX.set(L0.x,0,L0.z).normalize();if(!anim)place(m,[m.position.x,m.position.y,m.position.z],sp.r,sp.tilt);m.rotateOnWorldAxis(AX,L0.a);busy=true}}
+ if(camT<1){camT=REDUCED?1:Math.min(1,(now-camT0)/1400);const e=ease(camT);cam.position.lerpVectors(camFrom.p,camTo.p,e);camLook.lerpVectors(camFrom.t,camTo.t,e);lastSpin=0;busy=true}
+ else if(camTo){const sp=CAMS[camOf(step)].spin&&!REDUCED;if(sp){if(lastSpin)spinAz+=Math.min(now-lastSpin,100)*0.004;lastSpin=now;busy=true}else lastSpin=0;const p=camPose(camOf(step),dragAz+spinAz,dragEl);cam.position.copy(p.p);camLook.copy(p.t)}
+ cam.lookAt(camLook);for(const id in meshes)updShadow(id);renderer.render(scene,cam);placeTags();
+ if(busy||dragging)kick()}
+const TMP={};function makeTmp(c,shell){const k=c+shell;if(!TMP[k])TMP[k]=makeMat(c,shell);return TMP[k]}
+function lerpMat(m,a,b,e){m.color.copy(a.color).lerp(b.color,e);m.attenuationColor.copy(a.attenuationColor).lerp(b.attenuationColor,e);m.attenuationDistance=a.attenuationDistance+(b.attenuationDistance-a.attenuationDistance)*e;m.roughness=a.roughness+(b.roughness-a.roughness)*e}
+
+/* ============ 文字层 ============ */
+let sayVer=0;
+function sayHTML(s){let h='';if(s.k)h+='<div class="k">'+s.k+'</div>';if(s.m)h+='<div class="m'+(s.q?' q':'')+'">'+s.m+'</div>';if(s.s)h+='<div class="s">'+s.s+'</div>';if(s.f)h+='<div class="foot">'+s.f+'</div>';return h}
+// 手机竖屏：字幕区按全场最长那拍（标题拍除外，它们压在画面下部）预留固定高度，翻页时画面区不跳。fit() 每次重排都来量
+function sayBox(s){const c=sayEl.className,x=sayEl.innerHTML;sayEl.className=s.cls||'';sayEl.innerHTML=sayHTML(s);const h=sayEl.offsetHeight;sayEl.className=c;sayEl.innerHTML=x;return h}
+window.__sayH=()=>STEPS.reduce((h,st)=>{const s=st.say||{};return s.cls&&s.cls.startsWith('title')?h:Math.max(h,sayBox(s))},0);
+// 竖屏：字幕在画面区下面的字幕带里上下居中（字幕带按最长那拍留，短字幕上下各空一半，不会一头空一大块）；标题拍由 CSS 贴底，压在画面下部
+function placeSay(){if(!window.__MOB||/\btitle\b/.test(sayEl.className)){sayEl.style.top='';return}sayEl.style.top=(window.__GT+window.__GH+Math.max(12,Math.round((window.__SLOT-sayEl.offsetHeight)/2)))+'px'}
+window.__placeSay=placeSay;
+function drawSay(step,instant){const s=step.say,ver=++sayVer;document.getElementById('note').textContent=step.n||'';document.getElementById('scrim').className=(s.cls&&s.cls.startsWith('title'))?'off':'';const put=()=>{sayEl.className=s.cls||'';sayEl.innerHTML=sayHTML(s);sayEl.classList.remove('out');placeSay()};
+ if(instant||REDUCED){put();return}sayEl.classList.add('out');setTimeout(()=>{if(ver===sayVer)put()},260)}
+let tagEls=[],tagVer=0;if(new URLSearchParams(location.search).get('notes'))document.getElementById('note').classList.add('on');
+function drawTags(step,fade){const tv=++tagVer;tagsEl.innerHTML='';tagEls=(step.tags||[]).map(t=>{const d=document.createElement('div');d.className='tag '+(t.cls||'');d.innerHTML=t.h;d.__at=t.at;if(fade&&!REDUCED){d.style.opacity=0;setTimeout(()=>{if(tv===tagVer)d.style.opacity=1},800)}tagsEl.appendChild(d);return d});placeTags()}
+function placeTags(){if(!renderer)return;const v=new THREE.Vector3();for(const d of tagEls){v.set(...d.__at).project(cam);d.style.left=((v.x+1)/2*W3)+'px';d.style.top=((1-v.y)/2*H3)+'px'}if(window.__MOB)unclutter()}
+function unclutter(){const sc=window.__scale||1,cr=tagsEl.getBoundingClientRect(),bx=[];for(const d of tagEls){const r=d.getBoundingClientRect();let l=(r.left-cr.left)/sc,t=(r.top-cr.top)/sc;const w=r.width/sc,h=r.height/sc;let dx=0,dy=0;if(l<12)dx=12-l;else if(l+w>W3-12)dx=W3-12-l-w;l+=dx;
+ for(let k=0;k<6;k++){const hit=bx.find(b=>l<b.l+b.w&&l+w>b.l&&t+dy<b.t+b.h&&t+dy+h>b.t);if(!hit)break;dy=hit.t+hit.h+4-t}
+ if(t+dy<6)dy=6-t;else if(t+dy+h>H3-6)dy=Math.max(6-t,H3-6-t-h);
+ if(dx)d.style.left=(parseFloat(d.style.left)+dx)+'px';if(dy)d.style.top=(parseFloat(d.style.top)+dy)+'px';bx.push({l,t:t+dy,w,h})}}
+function drawSpine(){const st=STEPS[cur-1];let h='';const chOf=STEPS.map(s=>s.ch);
+ CHAPTERS.forEach((name,ci)=>{const first=chOf.indexOf(ci)+1;const state=ci<st.ch?'done':ci===st.ch?'on':'';h+='<div class="ch '+state+'" data-go="'+first+'"><span class="nm">'+name+'</span></div>'});spineEl.innerHTML=h+'<span class="pg">'+cur+' / '+STEPS.length+'</span>'}
+spineEl.addEventListener('click',e=>{const c=e.target.closest('[data-go]');if(c&&+c.dataset.go>0)go(+c.dataset.go)});
+
+/* ============ 输入 ============ */
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}else if(e.key==='Home')go(1);else if(e.key==='End')go(STEPS.length);else if(e.key==='n'||e.key==='N')document.getElementById('note').classList.toggle('on');else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n&&n!==cur)go(n,true)});
+let dragging=false,dx0=0,dy0=0,moved=false;const glEl=document.getElementById('gl');
+function stagePt(e){const r=glEl.getBoundingClientRect(),s=window.__scale||1;return [(e.clientX-r.left)/s,(e.clientY-r.top)/s]}
+const RAY=THREE?new THREE.Raycaster():null,PLANE=THREE?new THREE.Plane(new THREE.Vector3(0,1,0),0):null;
+glEl.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;dragging=true;moved=false;[dx0,dy0]=[e.clientX,e.clientY];glEl.classList.add('drag');glEl.setPointerCapture(e.pointerId)});
+glEl.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(renderer&&!dragging){const [x,y]=stagePt(e);RAY.setFromCamera(new THREE.Vector2(x/W3*2-1,-(y/H3)*2+1),cam);const hit=new THREE.Vector3();if(RAY.ray.intersectPlane(PLANE,hit)){LEAN.pt.copy(hit)}LEAN.ny=y/H3;LEAN.moved=performance.now();LEAN.live=true;kick()}
+ if(!dragging)return;const dx=e.clientX-dx0,dy=e.clientY-dy0;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){dragAz=-dx*0.25;dragEl=dy*0.15;kick()}});
+glEl.addEventListener('pointerup',e=>{if(e.pointerType==='touch')return;dragging=false;glEl.classList.remove('drag');if(!moved)return;
+ const a0=dragAz,e0=dragEl,t0=performance.now();const back=now=>{const u=Math.min(1,(now-t0)/700),k=1-ease(u);dragAz=a0*k;dragEl=e0*k;kick();if(u<1)requestAnimationFrame(back)};requestAnimationFrame(back)});
+let tch=null;
+stageEl.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;stageEl.classList.add('touch');tch=e.target.closest('#spine,#mnav,img')?null:{x:e.clientX,y:e.clientY,t:performance.now()}});
+stageEl.addEventListener('pointercancel',()=>{tch=null});
+stageEl.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||!tch)return;const dx=e.clientX-tch.x,dy=e.clientY-tch.y,dt=performance.now()-tch.t;tch=null;
+ if(Math.abs(dx)>50&&Math.abs(dx)>1.4*Math.abs(dy)){go(cur+(dx<0?1:-1));return}
+ if(Math.abs(dx)+Math.abs(dy)<14&&dt<500){go(cur+(e.clientX<innerWidth*0.3?-1:1))}});
+mprev.addEventListener('click',()=>go(cur-1));mnext.addEventListener('click',()=>go(cur+1));
+
+/* ============ 启动 ============ */
+if(/stress/.test(location.search)){const seq=[];for(let k=2;k<=STEPS.length;k++)seq.push(k);for(let k=STEPS.length-1;k>=2;k-=3)seq.push(k,Math.min(STEPS.length,k+1));let i=0;const iv=setInterval(()=>{if(i<seq.length){go(seq[i++]);return}clearInterval(iv);setTimeout(()=>{const n=cur,W=world(n);let bad=0;const all=new Set([...Object.keys(W),...Object.keys(meshes)]);for(const id of all){const m=meshes[id],sp=W[id];if(!m||!sp){bad++;continue}if(Math.abs(m.position.x-sp.p[0])+Math.abs(m.position.z-sp.p[2])>0.01||!m.visible)bad++;if(m.userData.sp.c!==sp.c)bad++}console.log('STRESS step='+n+' meshes='+Object.keys(meshes).length+' expected='+Object.keys(W).length+' bad='+bad)},4500)},110)}
+if(renderer)addEventListener('resize',()=>{const pr=Math.min(devicePixelRatio*(window.__scale||1),1.6);if(Math.abs(pr-PR)>0.05){PR=pr;renderer.setPixelRatio(PR);renderer.setSize(W3,H3,false);kick()}});
+// ?audit=1：逐步自检。bad = 必须修（这一步报错、字幕溢出、字幕顶到章节条）；warn = 要亲眼看截图确认（标签出界、互相压、压字幕、超过 4 个；lv 类的台阶名是造型的一部分，不计数）
+if(/audit/.test(location.search)){setTimeout(()=>{const bad=[],warn=[],sc=window.__scale||1,hit=(a,b)=>a.left<b.right-4&&a.right>b.left+4&&a.top<b.bottom-4&&a.bottom>b.top+4;if(!renderer)bad.push('0:WebGL未初始化');
+ for(let k=1;k<=STEPS.length;k++){try{go(k,true);if(renderer){cam.updateMatrixWorld();placeTags()}}catch(e){bad.push(k+':报错:'+e.message);continue}
+  const r=sayEl.getBoundingClientRect(),sr=stageEl.getBoundingClientRect();
+  sayEl.querySelectorAll('.m,.s').forEach(e=>{if(e.scrollWidth>e.clientWidth+2)bad.push(k+':字幕溢出:'+e.textContent.slice(0,12))});if(r.top/sc<70)bad.push(k+':字幕顶到章节条');
+  const txt=[...sayEl.children].map(e=>{const g=document.createRange();g.selectNodeContents(e);return g.getBoundingClientRect()}).filter(x=>x.width>0);
+  const tr=tagEls.map(d=>({t:d.textContent.slice(0,8),r:d.getBoundingClientRect()})),nt=tagEls.filter(d=>!d.classList.contains('lv')).length;if(nt>4)warn.push(k+':标签'+nt+'个');
+  tr.forEach((a,i)=>{if(a.r.left<sr.left-2||a.r.right>sr.right+2||a.r.top<sr.top-2||a.r.bottom>sr.bottom+2)warn.push(k+':标签出界:'+a.t);if(txt.some(x=>hit(a.r,x)))warn.push(k+':标签压字幕:'+a.t);for(let j=i+1;j<tr.length;j++)if(hit(a.r,tr[j].r))warn.push(k+':标签互压:'+a.t+'/'+tr[j].t)})}
+ console.log('AUDIT steps='+STEPS.length+' bad='+(bad.join(' | ')||'无')+' warn='+(warn.join(' | ')||'无'))},800)}
+if(/fps/.test(location.search)){setTimeout(()=>{frames=0;ftSum=0;const t0=performance.now();const iv=setInterval(()=>{if(performance.now()-t0>5000){clearInterval(iv);document.title='FPS '+(1000/(ftSum/Math.max(1,frames))).toFixed(1)+' PR '+PR.toFixed(2)+' n '+frames}},250)},1500)}
+if(/autoplay/.test(location.search)){if(!renderer){console.error('STEP 0 WebGL未初始化');console.log('AUTOPLAY_DONE')}else{let k=1;const iv=setInterval(()=>{k++;if(k>STEPS.length){clearInterval(iv);console.log('AUTOPLAY_DONE');return}try{go(k)}catch(e){console.error('STEP '+k+' '+e.message)}},1300)}}
+if(window.__MOB)fit();   // 竖屏：STEPS 有了才量得出字幕区高度，重排一次
+const start=Math.max(1,Math.min(STEPS.length,parseInt(location.hash.slice(1))||1));
+try{if(renderer){const p=camPose(camOf(STEPS[start-1]),0,0,start);cam.position.copy(p.p);camLook.copy(p.t)}go(start,true)}catch(e){if(!/audit/.test(location.search))console.error('STEP '+start+' '+e.message)}
+window.__deck={go,get cur(){return cur},steps:STEPS.length};
+</script>
+</body></html>

@@ -1,0 +1,15 @@
+{
+  "workspace": "~/talk-deck",
+  "crew": {
+    "logic": "subagent",
+    "copy": "web-gemini",
+    "storyboard": "subagent",
+    "build": "subagent",
+    "blind_readers": ["subagent", "web-gemini"]
+  },
+  "trusted_external": ["cli:claude -p"],
+  "ppt_is_talk": false,
+  "tools": {
+    "wrangler": "/path/to/node_modules/.bin/wrangler"
+  }
+}

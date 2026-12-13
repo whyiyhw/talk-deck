@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<meta name="description" content="一句话简介：这场分享回答什么问题">
+<meta property="og:title" content="演讲标题 · 讲者">
+<meta property="og:description" content="一句话简介：这场分享回答什么问题">
+<title>演讲标题 · 讲者</title>
+<style>
+:root{--ink:#F8FAFC;--mute:#CBD5E1;--faint:#94A3B8;--line:rgba(255,255,255,.24);--bg:#0B111E;--accent:#FFDA47;--panel:rgba(15,23,42,.82);--panel-border:rgba(255,255,255,.16);--panel-ink:#F8FAFC}
+#stage.light{--ink:#202124;--mute:#5F6368;--faint:#80868B;--line:#DADCE0;--bg:#F4F6F9;--accent:#1A73E8;--panel:rgba(255,255,255,.92);--panel-border:rgba(32,33,36,.14);--panel-ink:#202124}
+html,body{margin:0;height:100%;overflow:hidden;background:#050811}
+#vp{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;contain:strict}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Avenir Next","PingFang SC","Hiragino Sans GB",sans-serif;-webkit-font-smoothing:antialiased;touch-action:none}
+#media{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
+#backdrop{position:absolute;inset:0;background:radial-gradient(circle at 72% 44%,rgba(66,133,244,.28),rgba(208,46,200,.10) 38%,rgba(11,17,30,.98) 76%),linear-gradient(135deg,#0B111E 0%,#151E32 60%,#1B2540 100%);transition:opacity .45s}
+#stage.light #backdrop{background:radial-gradient(circle at 72% 44%,rgba(66,133,244,.16),rgba(255,218,71,.12) 40%,#F4F6F9 78%),linear-gradient(135deg,#F4F6F9 0%,#E8EEF5 100%)}
+#still,#loop,#trans{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;pointer-events:none}
+#stage.mob #still,#stage.mob #loop,#stage.mob #trans{object-position:var(--fx,50%) 50%}   /* 竖屏画面区比 16:9 高，按每步的 fx 横向取景 */
+#still.on,#loop.on,#trans.on{display:block}
+#still.kb{animation:kbZoom 14s ease-out forwards}
+@keyframes kbZoom{from{transform:scale(1)}to{transform:scale(1.045)}}
+#trans{z-index:2;background:#000}
+#scrim{position:absolute;left:0;bottom:0;width:960px;height:520px;z-index:3;background:linear-gradient(90deg,rgba(8,12,22,.90) 0%,rgba(8,12,22,.66) 56%,rgba(8,12,22,0) 100%);-webkit-mask-image:linear-gradient(to top,#000 60%,transparent);mask-image:linear-gradient(to top,#000 60%,transparent);pointer-events:none;transition:opacity .35s}
+#stage.light #scrim{background:linear-gradient(90deg,rgba(244,246,249,.94) 0%,rgba(244,246,249,.82) 56%,rgba(244,246,249,0) 100%)}
+#scrim.off{opacity:0}
+#fade{position:absolute;left:0;right:0;top:0;height:110px;z-index:3;background:linear-gradient(rgba(8,12,22,.72) 30%,rgba(8,12,22,0));pointer-events:none}
+#stage.light #fade{background:linear-gradient(rgba(244,246,249,.88) 35%,rgba(244,246,249,0))}
+#spine{position:absolute;left:56px;top:24px;right:56px;z-index:5;display:flex;align-items:center;gap:34px;font-size:20px;color:var(--faint);letter-spacing:.5px;user-select:none}
+#spine .ch{display:flex;align-items:center;gap:9px;cursor:pointer;white-space:nowrap}
+#spine .nm{position:relative;padding-bottom:6px}
+#spine .ch.on .nm::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ink);border-radius:2px}
+#spine .ch.done{color:var(--mute)}
+#spine .ch.on{color:var(--ink);font-weight:600}
+#tags{position:absolute;inset:0;z-index:4;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;text-align:center;font-size:22px;line-height:1.35;color:var(--ink);text-shadow:0 2px 14px rgba(0,0,0,.72)}
+#stage.light .tag{text-shadow:0 0 8px #F4F6F9,0 0 14px #F4F6F9}
+.tag b{display:block;font:700 54px/1.05 "Avenir Next","PingFang SC";letter-spacing:-.5px}
+.tag.big b{font-size:108px}
+.tag small{display:block;font-size:22px;color:var(--mute);margin-top:4px}
+.tag.l{transform:translate(0,-50%);text-align:left}
+.tag.r{transform:translate(-100%,-50%);text-align:right}
+.tag.ex{font-size:22px;color:var(--mute)}
+.tag.ex b{font-size:26px;color:var(--ink);font-weight:600;margin-bottom:4px}
+#content{display:contents}
+#say{position:absolute;left:72px;bottom:78px;width:760px;padding-left:28px;border-left:2px solid var(--accent);z-index:5;transition:opacity .35s}
+#say.out{opacity:0}
+#say .k{font-size:24px;color:var(--mute);margin-bottom:14px;letter-spacing:.5px}
+#say .m{font-size:38px;line-height:1.4;font-weight:600;letter-spacing:.4px;white-space:nowrap}
+#say .m.q::before{content:"「";margin-left:-.5em}
+#say .m.q::after{content:"」"}
+#say .s{font-size:25px;line-height:1.55;color:var(--mute);margin-top:16px;text-wrap:pretty}
+#say.title{bottom:auto;top:250px;width:780px;border-left:0;padding-left:0}
+#say.title .m{font-size:88px;line-height:1.1;font-weight:600;letter-spacing:-1px;white-space:normal}
+#say.big .m{font-size:52px;line-height:1.3;white-space:normal}
+#say.cover{top:256px;left:96px}
+#say.cover .m{font:700 76px/1.14 "Avenir Next","PingFang SC";letter-spacing:-.5px}
+#say.cover .m .l1{color:var(--mute);font-weight:600}
+#say.cover .s{font-size:23px;line-height:1.7;color:var(--mute);margin-top:30px}
+#say.cover .s b{color:var(--ink);font-weight:600}
+#say.cover .foot{position:absolute;top:540px;left:0;font:500 15px/1 "SF Mono",Menlo,monospace;letter-spacing:.08em;color:var(--faint)}
+#evidence{position:absolute;right:64px;top:112px;width:620px;max-height:660px;overflow:auto;z-index:5;display:none;padding:24px 28px;border-radius:14px;background:var(--panel);border:1.5px solid var(--panel-border);color:var(--panel-ink);backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,.28);box-sizing:border-box}
+#evidence.on{display:block}
+#evidence .ev-k{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+#evidence .ev-t{font-size:26px;font-weight:700;margin-bottom:14px;line-height:1.3}
+#evidence .ev-b{font-size:22px;line-height:1.6;color:var(--mute)}
+#evidence pre{margin:0;padding:16px 18px;border-radius:10px;background:rgba(0,0,0,.35);color:#E2E8F0;font:17px/1.55 "SF Mono",Menlo,monospace;overflow-x:auto}
+#stage.light #evidence pre{background:#1E293B;color:#F8FAFC}
+#evidence img{max-width:100%;border-radius:8px;display:block}
+#count{position:absolute;right:56px;bottom:34px;z-index:5;font:600 18px/1 "Avenir Next";color:var(--faint);letter-spacing:1px}
+#sig{position:absolute;right:150px;bottom:34px;z-index:5;font:400 17px/1 "Avenir Next","PingFang SC";color:var(--faint);letter-spacing:.5px}
+.chrome-off #spine,.chrome-off #count,.chrome-off #fade,.chrome-off #sig{opacity:0}
+#spine,#count,#sig{transition:opacity .4s}
+#stage.last #sig{font-size:22px;color:var(--ink);right:56px;bottom:30px}
+#stage.last #count{display:none}
+#note{position:absolute;left:0;right:0;bottom:0;padding:14px 72px;background:rgba(15,23,42,.92);color:#F8FAFC;font-size:20px;line-height:1.6;display:none;z-index:9}
+#note.on{display:block}
+#mnav{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:none;align-items:center;gap:26px;z-index:6;font:600 26px/1 "Avenir Next","PingFang SC";color:var(--mute);user-select:none;-webkit-user-select:none}
+#mnav button{width:92px;height:92px;border-radius:50%;border:1.5px solid var(--line);background:rgba(15,23,42,.72);font:400 52px/1 "Avenir Next";color:var(--ink);padding:0 0 6px;-webkit-tap-highlight-color:transparent}
+#stage.light #mnav button{background:rgba(255,255,255,.92);border-color:#94A3B8}
+#mnav button:disabled{opacity:.3}
+#mnav .c{min-width:120px;text-align:center;letter-spacing:1px}
+#stage.touch #mnav{display:flex}
+#stage.touch #count{display:none}
+#stage.touch.chrome-off #mnav .c{font-size:24px;letter-spacing:0;min-width:220px}
+#stage.mob #media{top:var(--gt);bottom:auto;height:var(--gh)}
+#stage.mob #scrim{display:none}
+#stage.mob #fade{height:80px}
+#stage.mob #spine{left:36px;right:36px;top:22px;gap:10px 22px;flex-wrap:wrap;justify-content:center;font-size:24px}
+#stage.mob #content{position:absolute;left:48px;right:48px;top:calc(var(--gt) + var(--gh) + 26px);bottom:146px;display:flex;flex-direction:column;gap:24px;overflow:auto;z-index:5}
+#stage.mob #say{position:static;width:auto;padding-left:24px}
+#stage.mob #say .k{font-size:28px;margin-bottom:12px}
+#stage.mob #say .m{font-size:44px;line-height:1.38;white-space:normal}
+#stage.mob #say .s{font-size:28px;line-height:1.55}
+#stage.mob #say.title,#stage.mob #say.cover{padding-left:0}
+#stage.mob #say.title .m{font-size:68px}
+#stage.mob #say.big .m{font-size:50px}
+#stage.mob #say.cover .m{font-size:60px}
+#stage.mob #say.cover .s{font-size:26px;margin-top:20px}
+#stage.mob #say.cover .foot{position:static;margin-top:20px;font-size:20px}
+#stage.mob #evidence{position:static;width:auto;max-height:none;padding:22px 24px}
+#stage.mob .tag{font-size:24px}
+#stage.mob .tag b{font-size:44px}
+#stage.mob .tag.big b{font-size:78px}
+#stage.mob .tag small{font-size:22px}
+#stage.mob #sig,#stage.mob.last #sig{left:48px;right:auto;bottom:52px;font-size:22px}
+#stage.mob #note{padding:14px 40px;font-size:26px}
+/* 手机竖屏预算：390 宽时缩放约 0.433，逻辑 28px ≈ 屏上 12px；看得见的字都不小于它 */
+#stage.mob #spine .ch:not(.on){display:none}
+#stage.mob #spine{font-size:28px}
+#stage.mob .tag{font-size:28px}
+#stage.mob .tag small{font-size:28px}
+#stage.mob .tag.ex b{font-size:32px}
+#stage.mob #sig,#stage.mob.last #sig{font-size:28px}
+#stage.mob #mnav .c,#stage.touch.chrome-off.mob #mnav .c{font-size:28px;white-space:nowrap}
+#stage.mob #say .k{font-size:30px}
+#stage.mob #say .s,#stage.mob #say.cover .s{font-size:30px}
+#stage.mob #say.cover .foot{font-size:28px}
+#stage.mob #evidence .ev-k{font-size:28px;letter-spacing:.04em}
+#stage.mob #evidence .ev-t{font-size:38px}
+#stage.mob #evidence .ev-b{font-size:30px}
+#stage.mob #evidence pre{font-size:28px;white-space:pre-wrap;word-break:break-all}
+@media (prefers-reduced-motion:reduce){#say,#still.kb{transition:none;animation:none}}
+</style></head>
+<body>
+<div id="vp"><div id="stage">
+  <div id="media">
+    <div id="backdrop"></div>
+    <img id="still" alt="">
+    <video id="loop" muted loop playsinline preload="auto"></video>
+    <video id="trans" muted playsinline preload="auto"></video>
+    <div id="tags"></div>
+  </div>
+  <div id="scrim"></div>
+  <div id="fade"></div>
+  <nav id="spine"></nav>
+  <div id="content">
+    <section id="say"></section>
+    <aside id="evidence"></aside>
+  </div>
+  <div id="sig">讲者 · 署名</div>
+  <div id="count"></div>
+  <div id="mnav"><button id="mprev" aria-label="上一页">‹</button><span class="c"></span><button id="mnext" aria-label="下一页">›</button></div>
+  <div id="note"></div>
+  <div id="old" style="display:none;position:absolute;inset:0;z-index:20;background:#F4F6F9;padding:120px 28px;font:18px/1.7 'PingFang SC',sans-serif;color:#202124">这个浏览器内核太旧，打不开这份演示。<br><span style="color:#5F6368;font-size:16px">微信里请点右上角「···」，选「在浏览器打开」。</span></div>
+</div></div>
+<script>
+var stage=document.getElementById('stage');
+function fit(){
+  var vp=document.getElementById('vp'),aud=/audit/.test(location.search);
+  var iw=aud?1600:(vp.clientWidth||innerWidth),ih=aud?900:(vp.clientHeight||innerHeight),mob=iw<ih,s,sw,sh,gt=0,gh;
+  if(mob){sw=Math.round(Math.max(900,iw*1.6));s=iw/sw;sh=Math.round(ih/s);gt=96;gh=Math.round(Math.max(sw*9/16,Math.min(sw*1.2,(sh-gt)*0.58)))}   // 竖屏画面区约占屏高 55%（手机竖屏预算），不是 16:9 的一条
+  else{s=Math.min(iw/1600,ih/900);sw=Math.round(iw/s);sh=Math.round(ih/s);gh=sh}
+  stage.classList.toggle('mob',mob);
+  stage.style.setProperty('--gt',gt+'px');stage.style.setProperty('--gh',gh+'px');
+  stage.style.width=sw+'px';stage.style.height=sh+'px';stage.style.transform='scale('+s+')';
+  window.__scale=s;window.__SW=sw;window.__SH=sh;window.__GH=gh;window.__MOB=mob;
+  if(window.__onfit)window.__onfit();
+}
+if(matchMedia('(pointer:coarse)').matches||/touch=1/.test(location.search))stage.classList.add('touch');
+addEventListener('resize',fit);fit();
+setTimeout(function(){if(!window.__deck)document.getElementById('old').style.display='block'},9000);
+</script>
+<script>
+/* ============ 数据：按 stages/flow-cinema/STAGE.md 填 STEPS 和 CHAPTERS ============
+   bg: 无字 2K 关键帧路径（如 'media/s01.jpg'）；留空使用内置渐变底板
+   transFromPrev: 从上一拍按过来时播放的 Veo 首尾帧 MP4（如 'media/t02to03.mp4'）
+   tags: [{at:[xPct, yPct], cls:'', h:'<b>数</b><small>说明</small>'}]，每拍 <= 4 个，字体 >= 22px
+   evidence: 可选原生 2D 证据展板 {label:'真实证据', title:'标题', body:'HTML片段'}
+*/
+const CHAPTERS=['开场','关键帧','转场','收尾'];
+const STEPS=[
+{ch:0,bg:'',tone:'dark',say:{cls:'title cover',m:'<span class="l1">副标题或上半句</span><br>演讲标题',s:'一句话交代背景<br><b>全场要回答的那个问题</b>',f:'日期 · 讲者'},
+  n:"封面。这里用 Google Flow 的无字关键帧或默认电影底板起手，所有中文字由 HTML 清晰叠加。"},
+{ch:1,bg:'',tone:'dark',kenBurns:1,say:{k:'L1 · 零 Veo 额度',m:'Flow 出无字 2K 关键帧<br>HTML 叠出字幕和数字',s:''},
+  tags:[{at:[66,42],cls:'big',h:'<b>2K</b><small>直连放大不扣视频额度</small>'},{at:[76,72],cls:'ex',h:'<b>字与数不进画面</b><small>避免模型错字</small>'}],
+  n:"第一层（L1）：只花每日生图额度，生成统一画风与固定角色的无字 2K 静帧，精确数字和字幕交给 HTML 叠层。"},
+{ch:2,bg:'',tone:'dark',transFromPrev:'',say:{k:'L2 · 首尾帧转场',m:'只挑 4 到 8 处高潮跳拍<br>按一下播完定格在下一拍',s:''},
+  tags:[{at:[70,45],cls:'big',h:'<b>4–8 段</b><small>i2v 首尾帧过渡短片</small>'}],
+  n:"第二层（L2）：静态关键帧全片过完静音读图之后，才挑最关键的几处跳拍生成首尾帧 Veo 转场视频。"},
+{ch:3,bg:'',tone:'light',say:{k:'L3 · 电影画面 × 原生证据',m:'概念拍讲感染力<br>证据拍直接上真实截图与代码',s:''},
+  evidence:{label:'证据展板 · 原生 2D 清晰排版',title:'真实产品、代码 diff 或图表不硬塞进视频',body:'<pre>+ window.__deck = { go, cur, steps }\n✓ 复用 shoot.mjs 与静音读图\n✓ 微信 ?lite=1 自动退回静帧</pre>'},
+  n:"第三层（L3）兼收尾：概念用电影画面，产品和代码用右半屏 2D 证据展板，讲完回到开场问题作答。"}
+];
+
+const QR=uri=>uri?'<img src="'+uri+'" alt="二维码" style="display:block;width:220px;height:220px;margin-top:16px;padding:12px;background:#fff;border-radius:12px">':'';
+const IS_AUDIT=/audit/.test(location.search);
+const LITE=/lite=1/.test(location.search);
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let FX=50;   // 竖屏横向取景：0 靠左、50 居中、100 靠右（每步可写 fx，分镜的「竖屏焦点」）
+const stageEl=document.getElementById('stage'),stillEl=document.getElementById('still'),loopEl=document.getElementById('loop'),transEl=document.getElementById('trans');
+const sayEl=document.getElementById('say'),evEl=document.getElementById('evidence'),tagsEl=document.getElementById('tags'),spineEl=document.getElementById('spine'),countEl=document.getElementById('count'),noteEl=document.getElementById('note'),mnavC=document.querySelector('#mnav .c'),mprev=document.getElementById('mprev'),mnext=document.getElementById('mnext');
+if(new URLSearchParams(location.search).get('notes'))noteEl.classList.add('on');
+
+let cur=0,sayVer=0,tagEls=[],transActive=false;
+function stopTrans(){transActive=false;transEl.classList.remove('on');try{transEl.pause();transEl.removeAttribute('src');transEl.load()}catch(e){}}
+function drawSpine(){const st=STEPS[cur-1];spineEl.innerHTML=CHAPTERS.map((nm,ci)=>{const first=STEPS.findIndex(s=>s.ch===ci)+1;const cls=ci<st.ch?'done':ci===st.ch?'on':'';return '<div class="ch '+cls+'" data-go="'+first+'"><span class="nm">'+nm+'</span></div>'}).join('')}
+spineEl.addEventListener('click',e=>{const c=e.target.closest('[data-go]');if(c&&+c.dataset.go>0)go(+c.dataset.go)});
+
+function drawSay(step,instant){
+  const s=step.say||{},ver=++sayVer;noteEl.textContent=step.n||'';
+  document.getElementById('scrim').className=(s.cls&&s.cls.startsWith('title'))?'off':'';
+  const put=()=>{sayEl.className=s.cls||'';let h='';if(s.k)h+='<div class="k">'+s.k+'</div>';if(s.m)h+='<div class="m'+(s.q?' q':'')+'">'+s.m+'</div>';if(s.s)h+='<div class="s">'+s.s+'</div>';if(s.f)h+='<div class="foot">'+s.f+'</div>';sayEl.innerHTML=h;sayEl.classList.remove('out')};
+  if(instant||REDUCED){put();return}sayEl.classList.add('out');setTimeout(()=>{if(ver===sayVer)put()},240);
+}
+function drawEvidence(step){
+  const ev=step.evidence;if(!ev){evEl.classList.remove('on');evEl.innerHTML='';return}
+  evEl.innerHTML=(ev.label?'<div class="ev-k">'+ev.label+'</div>':'')+(ev.title?'<div class="ev-t">'+ev.title+'</div>':'')+'<div class="ev-b">'+(ev.img?'<img src="'+ev.img+'" alt="">':'')+(ev.body||'')+'</div>';
+  evEl.classList.add('on');
+}
+function drawTags(step){
+  tagsEl.innerHTML='';
+  tagEls=(step.tags||[]).map(t=>{const d=document.createElement('div');d.className='tag '+(t.cls||'');d.innerHTML=t.h;d.__at=t.at||[50,50];tagsEl.appendChild(d);return d});
+  placeTags();
+}
+function placeTags(){
+  const mw=document.getElementById('media').clientWidth||1600,mh=document.getElementById('media').clientHeight||900;
+  if(window.__MOB&&mw/mh<16/9){
+    // 竖屏画面区比 16:9 高：关键帧按高度铺满、横向按 fx 取景，标签的 at（关键帧上的百分比）跟着换算；裁到画面外的标签不显示
+    const dw=mh*16/9,ox=(mw-dw)*(FX/100);
+    for(const d of tagEls){const x=ox+d.__at[0]/100*dw;d.style.left=x+'px';d.style.top=(d.__at[1]/100*mh)+'px';d.style.display=(x<-40||x>mw+40)?'none':''}
+  }else for(const d of tagEls){d.style.left=(d.__at[0]/100*mw)+'px';d.style.top=(d.__at[1]/100*mh)+'px';d.style.display=''}
+  if(window.__MOB)unclutter();
+}
+function unclutter(){
+  const sc=window.__scale||1,cr=tagsEl.getBoundingClientRect(),mw=document.getElementById('media').clientWidth||900,bx=[];
+  for(const d of tagEls){const r=d.getBoundingClientRect();let l=(r.left-cr.left)/sc,t=(r.top-cr.top)/sc;const w=r.width/sc,h=r.height/sc;let dx=0,dy=0;if(l<12)dx=12-l;else if(l+w>mw-12)dx=mw-12-l-w;l+=dx;
+    for(let k=0;k<6;k++){const hit=bx.find(b=>l<b.l+b.w&&l+w>b.l&&t+dy<b.t+b.h&&t+dy+h>b.t);if(!hit)break;dy=hit.t+hit.h+4-t}
+    if(dx)d.style.left=(parseFloat(d.style.left)+dx)+'px';if(dy)d.style.top=(parseFloat(d.style.top)+dy)+'px';bx.push({l,t:t+dy,w,h});
+  }
+}
+window.__onfit=()=>{if(cur)placeTags()};
+
+function showStillAndLoop(step){
+  if(step.bg){stillEl.src=step.bg;stillEl.className='on'+((step.kenBurns&&!IS_AUDIT&&!REDUCED)?' kb':'')}
+  else{stillEl.className='';stillEl.removeAttribute('src')}
+  if(step.loop&&!LITE&&!IS_AUDIT){loopEl.src=step.loop;loopEl.classList.add('on');loopEl.play().catch(()=>{})}
+  else{loopEl.classList.remove('on');try{loopEl.pause();loopEl.removeAttribute('src')}catch(e){}}
+}
+
+function go(n,instant){
+  n=Math.max(1,Math.min(STEPS.length,n));
+  if(n===cur&&!instant)return;
+  const prev=cur;cur=n;const step=STEPS[n-1];
+  if(location.hash!=='#'+n)history.replaceState(null,'','#'+n);
+  stageEl.classList.toggle('light',step.tone==='light');
+  FX=step.fx==null?50:step.fx;stageEl.style.setProperty('--fx',FX+'%');
+  stageEl.classList.toggle('chrome-off',n===1);
+  stageEl.classList.toggle('last',n===STEPS.length);
+  drawSay(step,instant);drawEvidence(step);drawSpine();drawTags(step);
+  countEl.textContent=n+' / '+STEPS.length;mnavC.textContent=n===1?'轻点或左右滑动翻页':n+' / '+STEPS.length;
+  mprev.disabled=n===1;mnext.disabled=n===STEPS.length;
+  stopTrans();
+  const playTrans=!instant&&!LITE&&!REDUCED&&!IS_AUDIT&&n===prev+1&&step.transFromPrev;
+  if(playTrans){
+    transActive=true;showStillAndLoop(step);
+    transEl.src=step.transFromPrev;transEl.classList.add('on');
+    transEl.onended=()=>{if(transActive)stopTrans()};
+    transEl.onerror=()=>{if(transActive)stopTrans()};
+    transEl.play().catch(()=>stopTrans());
+  }else{showStillAndLoop(step)}
+}
+
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(cur+1)}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(1);else if(e.key==='End')go(STEPS.length);
+  else if(e.key==='n'||e.key==='N')noteEl.classList.toggle('on');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n&&n!==cur)go(n,true)});
+let tch=null;
+stageEl.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;stageEl.classList.add('touch');tch=e.target.closest('#spine,#mnav,img,#evidence')?null:{x:e.clientX,y:e.clientY,t:performance.now()}});
+stageEl.addEventListener('pointercancel',()=>{tch=null});
+stageEl.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||!tch)return;const dx=e.clientX-tch.x,dy=e.clientY-tch.y,dt=performance.now()-tch.t;tch=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>1.4*Math.abs(dy)){go(cur+(dx<0?1:-1));return}
+  if(Math.abs(dx)+Math.abs(dy)<14&&dt<500){go(cur+(e.clientX<innerWidth*0.3?-1:1))}
+});
+mprev.addEventListener('click',()=>go(cur-1));mnext.addEventListener('click',()=>go(cur+1));
+
+if(IS_AUDIT){
+  setTimeout(async()=>{
+    const bad=[],warn=[],sc=window.__scale||1,hit=(a,b)=>a.left<b.right-4&&a.right>b.left+4&&a.top<b.bottom-4&&a.bottom>b.top+4;
+    const checkImg=src=>new Promise(res=>{if(!src){res(true);return}const im=new Image();const tm=setTimeout(()=>res(false),1500);im.onload=()=>{clearTimeout(tm);res(im.naturalWidth>0)};im.onerror=()=>{clearTimeout(tm);res(false)};im.src=src});
+    const imgs=await Promise.all(STEPS.map((st,idx)=>checkImg(st.bg).then(ok=>ok?null:(idx+1)+':图片加载失败:'+st.bg)));
+    imgs.filter(Boolean).forEach(msg=>bad.push(msg));
+    for(let k=1;k<=STEPS.length;k++){
+      try{go(k,true)}catch(e){bad.push(k+':报错:'+e.message);continue}
+      const r=sayEl.getBoundingClientRect(),sr=stageEl.getBoundingClientRect(),evR=evEl.classList.contains('on')?evEl.getBoundingClientRect():null;
+      sayEl.querySelectorAll('.m,.s').forEach(e=>{if(e.scrollWidth>e.clientWidth+2)bad.push(k+':字幕溢出:'+e.textContent.slice(0,12))});
+      if(r.top/sc<70)bad.push(k+':字幕顶到章节条');
+      const txt=[...sayEl.children].map(e=>{const g=document.createRange();g.selectNodeContents(e);return g.getBoundingClientRect()}).filter(x=>x.width>0);
+      if(tagEls.length>4)warn.push(k+':标签'+tagEls.length+'个');
+      const tr=tagEls.map(d=>({t:d.textContent.slice(0,8),r:d.getBoundingClientRect()}));
+      tr.forEach((a,i)=>{
+        if(a.r.left<sr.left-2||a.r.right>sr.right+2||a.r.top<sr.top-2||a.r.bottom>sr.bottom+2)warn.push(k+':标签出界:'+a.t);
+        if(txt.some(x=>hit(a.r,x)))warn.push(k+':标签压字幕:'+a.t);
+        if(evR&&hit(a.r,evR))warn.push(k+':标签压证据板:'+a.t);
+        for(let j=i+1;j<tr.length;j++)if(hit(a.r,tr[j].r))warn.push(k+':标签互压:'+a.t+'/'+tr[j].t);
+      });
+    }
+    console.log('AUDIT steps='+STEPS.length+' bad='+(bad.join(' | ')||'无')+' warn='+(warn.join(' | ')||'无'));
+  },500);
+}
+if(/autoplay/.test(location.search)){
+  let k=1;const iv=setInterval(()=>{k++;if(k>STEPS.length){clearInterval(iv);console.log('AUTOPLAY_DONE');return}try{go(k)}catch(e){console.error('STEP '+k+' '+e.message)}},1300);
+}
+const start=Math.max(1,Math.min(STEPS.length,parseInt(location.hash.slice(1))||1));
+try{go(start,true)}catch(e){if(!IS_AUDIT)console.error('STEP '+start+' '+e.message)}
+window.__deck={go,get cur(){return cur},steps:STEPS.length};
+</script>
+</body></html>
