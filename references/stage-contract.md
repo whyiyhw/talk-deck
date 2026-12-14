@@ -25,10 +25,10 @@
      ```
      `shoot.mjs` 实际依赖的行为（两套内置舞台都这样实现，照抄即可）：
      - **步号从 1 开始**，`steps` 是总步数；`cur` 是当前步号的 getter。
-     - **`go(n, instant)`**：跳到第 n 步并把 `cur` 改成 n；`instant` 为真时不播过渡、直接到位（逐步截图用它跳步），为假时播过渡（`--trans` 用它看中途帧）。越界的 n 收进 `1..steps`。
+     - **`go(n, instant)`**：跳到第 n 步并把 `cur` 改成 n（调用时同步更新，不等过渡结束；`--trans` 靠它判断过渡是否发生）；`instant` 为真时不播过渡、直接到位（逐步截图用它跳步），为假时播过渡（`--trans` 用它看中途帧）。越界的 n 收进 `1..steps`。
      - **地址里的 `#N` 决定首屏**：页面加载时读 `location.hash`，初始化到第 N 步（越界收进范围）；`hashchange` 时也 `go(N, true)`。`--reload` 模式和过渡帧的起点靠它。
      - **`window.__deck` 在首屏渲染好之后再挂上**（`shoot.mjs` 以它出现为「页面跑起来了」，15 秒内没出现就报错）。
-     - **可选 `ready`**：有入场动画、加载慢的舞台，提供一个布尔 getter，`go()` 里同步置为 false、动画落定时为 true；`shoot.mjs` 会先等它再按 `--wait` 截图。没有就只按固定等待。
+     - **可选 `ready`**：有入场动画、加载慢的舞台，提供一个布尔 getter，`go()` 里同步置为 false、动画/图片加载落定时为 true；`shoot.mjs` 等到它变 true 后再留约 200ms 稳定时间就截图（不再叠加 `--wait` 的整段等待）。没有 `ready` 才按 `--wait` 固定等。两套内置舞台都提供 `ready`。
      
      接好后跑 `node $K/scripts/shoot.mjs <入口> --from 1 --to 3 --out shots/contract --prefix j-`，再加 `--reload --prefix r-` 截一次，两组逐张一样才算契约对上。
 

@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 0.7.1 · 2026-12-14
+
+公开评估（seek，同一套 12 维量表，52/60）后的修补，全是不改主流程的低风险项：
+
+- **英文触达**：`SKILL.md` description 末尾补英文触发语与负边界（仍在 1024 字符上限内）；`SKILL.md` 顶部加一行英文导航（正文为中文，英文概览见仓库 README）。公开仓 README（中英）同步「工作说明为中文」提示、快速开始显式写 `K=...`（不再依赖未定义的 `$K`），并补「可选外部工具」速查表。
+- **可选外部工具与退路**：`references/crew.md` 新增一节，列清 `web-gemini`、`cli:<命令>`、`gflow` MCP、生图工具、`anti-generic-design` 都不是必需、从哪来、没有时怎么退；`SKILL.md` 与 `style.md` 加指针。
+- **手机可读性探针补上下切字**：`shoot.mjs --mobile/--wechat` 原来只查左右出界，补上 `top/bottom` 越出视口；告警文案改为「被屏幕边切掉」。
+- **跳步截图不再每步死等**：`window.__deck.ready` 的语义改实——`shoot.mjs` 等到 `ready` 变 true 后只留 200ms 稳定时间就截，不再叠加整段 `--wait`；两套内置舞台（`deck-starter-src.html`、`player-starter.html`）都补上 `ready` getter（积木看过渡/机位动画与首帧是否渲染，Flow 看转场是否结束与当前关键帧图片是否加载完）。没有 `ready` 的自定义舞台行为不变（仍按 `--wait`）。
+- **`deck.py package` 认 `srcset`**：解析 `srcset` 里的每个本地候选路径（`data:` 与绝对地址跳过）；缺失仍按 `problems` 拒绝打包。补单测。`deck.py doctor` 的 Python 检查改为真比较 `>= 3.8`。
+- **信任边界补网页执行**：`references/crew.md` 写明 `deck/deck.html`、`stage/deck.html` 会被 `audit` / `shoot.mjs` 在本机 Chrome 里执行 JS（临时配置目录不是沙盒），别人发来的工作区先确认可信再跑。
+- 文档小修：`references/crew.md` 标题 `cli:&lt;命令&gt;` 去掉误留的 HTML 实体；`references/stage-contract.md` 写明 `go()` 调用时同步更新 `cur`、`ready` 的新等待语义；`references/verify.md`「第二场实测」标为作者场次。
+
 ## 0.7.0 · 2026-12-13
 
 两场 deck 发成案例集（vibecoding.whyiyhw.com）后，讲者在手机上看：「手机端的展示效果很差」。外壳只保证了不白屏，竖屏其实是把 16:9 整张缩小：第二场赔率板只剩约 150px 高、格子字 7.3px；第一场积木场景偏小，标签和章节条 5.6–10.4px；两场字幕下面都空一大块。

@@ -479,7 +479,7 @@ function go(n,instant){n=Math.max(1,Math.min(STEPS.length,n));if(n===cur&&!insta
  camFrom={p:cam.position.clone(),t:camLook.clone()};camTo=toCam;camT=0;camT0=performance.now();drawTags(step,true);kick()}
 let camLook=THREE?new THREE.Vector3():null;
 
-let raf=0;function kick(){if(!raf)raf=requestAnimationFrame(tick)}
+let raf=0,rendered=false;function kick(){if(!raf)raf=requestAnimationFrame(tick)}
 let PR=Math.min(devicePixelRatio*(window.__scale||1),1.6),lastT=0,slow=0,frames=0,ftSum=0;
 function perf(now){if(lastT&&now-lastT<200){const dt=now-lastT;frames++;ftSum+=dt;if(dt>26)slow++;else slow=Math.max(0,slow-1);if(slow>18&&PR>1){PR=Math.max(1,PR-0.35);renderer.setPixelRatio(PR);renderer.setSize(W3,H3,false);slow=0}}lastT=now}
 function tick(now){raf=0;let busy=false;perf(now);const step=STEPS[cur-1];
@@ -509,7 +509,7 @@ function tick(now){raf=0;let busy=false;perf(now);const step=STEPS[cur-1];
   const kk=LEAN.live?0.05+0.035*((m.userData.si%3)/2):0.5;L0.a+=(tg.a*1.3*on-L0.a)*kk;L0.x+=(tg.ax-L0.x)*0.15;L0.z+=(tg.az-L0.z)*0.15;if(Math.abs(L0.a)>0.001){AX.set(L0.x,0,L0.z).normalize();if(!anim)place(m,[m.position.x,m.position.y,m.position.z],sp.r,sp.tilt);m.rotateOnWorldAxis(AX,L0.a);busy=true}}
  if(camT<1){camT=REDUCED?1:Math.min(1,(now-camT0)/1400);const e=ease(camT);cam.position.lerpVectors(camFrom.p,camTo.p,e);camLook.lerpVectors(camFrom.t,camTo.t,e);lastSpin=0;busy=true}
  else if(camTo){const sp=CAMS[camOf(step)].spin&&!REDUCED;if(sp){if(lastSpin)spinAz+=Math.min(now-lastSpin,100)*0.004;lastSpin=now;busy=true}else lastSpin=0;const p=camPose(camOf(step),dragAz+spinAz,dragEl);cam.position.copy(p.p);camLook.copy(p.t)}
- cam.lookAt(camLook);for(const id in meshes)updShadow(id);renderer.render(scene,cam);placeTags();
+ cam.lookAt(camLook);for(const id in meshes)updShadow(id);renderer.render(scene,cam);rendered=true;placeTags();
  if(busy||dragging)kick()}
 const TMP={};function makeTmp(c,shell){const k=c+shell;if(!TMP[k])TMP[k]=makeMat(c,shell);return TMP[k]}
 function lerpMat(m,a,b,e){m.color.copy(a.color).lerp(b.color,e);m.attenuationColor.copy(a.attenuationColor).lerp(b.attenuationColor,e);m.attenuationDistance=a.attenuationDistance+(b.attenuationDistance-a.attenuationDistance)*e;m.roughness=a.roughness+(b.roughness-a.roughness)*e}
@@ -572,6 +572,6 @@ if(/autoplay/.test(location.search)){if(!renderer){console.error('STEP 0 WebGL�
 if(window.__MOB)fit();   // 竖屏：STEPS 有了才量得出字幕区高度，重排一次
 const start=Math.max(1,Math.min(STEPS.length,parseInt(location.hash.slice(1))||1));
 try{if(renderer){const p=camPose(camOf(STEPS[start-1]),0,0,start);cam.position.copy(p.p);camLook.copy(p.t)}go(start,true)}catch(e){if(!/audit/.test(location.search))console.error('STEP '+start+' '+e.message)}
-window.__deck={go,get cur(){return cur},steps:STEPS.length};
+window.__deck={go,get cur(){return cur},steps:STEPS.length,get ready(){return !!renderer&&rendered&&!anim&&camT>=1}};
 </script>
 </body></html>

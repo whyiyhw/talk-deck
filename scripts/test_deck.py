@@ -237,6 +237,20 @@ class PackageTest(unittest.TestCase):
         self.assertEqual(sum("运行期" in p for p in problems), 2)
         self.assertFalse(any("old.png" in p for p in problems))
 
+    def test_local_refs_srcset(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "media").mkdir()
+        (d / "media/a.jpg").write_bytes(b"x")
+        (d / "media/b.jpg").write_bytes(b"y")
+        entry = d / "deck.html"
+        entry.write_text("""<img srcset="media/a.jpg 1x, media/b.jpg 2x">
+        <img srcset="data:image/png;base64,AAAA 1x">
+        <source srcset="media/missing.jpg 2x">""", encoding="utf-8")
+        found, problems = deck.local_refs(entry)
+        self.assertEqual(sorted(f.name for f in found), ["a.jpg", "b.jpg"])
+        self.assertEqual(len(problems), 1)
+        self.assertTrue(problems[0].startswith("media/missing.jpg"))
+
     def test_package_excludes_unreferenced_and_backs_up(self):
         d = Path(tempfile.mkdtemp())
         (d / "stage/media").mkdir(parents=True)

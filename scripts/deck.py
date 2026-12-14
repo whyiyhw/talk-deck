@@ -952,7 +952,7 @@ def cmd_doctor(a) -> None:
         print(f"{mark} {label:<10}{detail}")
 
     web = a.stage in ("acrylic-bricks", "flow-cinema", "custom")
-    row(True, "Python", sys.version.split()[0] + "（要 3.8+）")
+    row(sys.version_info >= (3, 8), "Python", sys.version.split()[0] + "（要 3.8+）")
     nv = _ver(["node", "--version"])
     if web:
         major = int(re.match(r"v?(\d+)", nv).group(1)) if nv and re.match(r"v?(\d+)", nv) else 0
@@ -995,6 +995,7 @@ def cmd_doctor(a) -> None:
 _EXT = r"\.(?:jpe?g|png|webp|gif|svg|avif|mp4|webm|mov|m4a|mp3|wav|ogg|woff2?|ttf|otf|css|js|json|glb|gltf|html?)"
 _PATH = r"((?:\.\.?/)*[\w%][\w./% -]*?" + _EXT + r")"
 REF_RE = re.compile(r"(?:src|href|poster)\s*=\s*[\"']" + _PATH + r"[\"'#?]|url\(\s*[\"']?" + _PATH + r"|[\"'`]" + _PATH + r"[\"'`]", re.I)
+SRCSET_RE = re.compile(r"\bsrcset\s*=\s*[\"']([^\"']+)[\"']", re.I)
 # 运行期才拼出来的路径：模板里带 ${…} 且像文件名，或 '目录/前缀' + 变量
 DYN_RE = re.compile(r"`[^`\n]*\$\{[^`\n]*" + _EXT + r"[^`\n]*`|[\"']((?:\.\.?/)?[\w-]+/[\w./-]*)[\"']\s*\+", re.I)
 COMMENT_RE = re.compile(r"/\*.*?\*/|<!--.*?-->|(?:^|(?<=[\s;{}(,]))//[^\n]*", re.S | re.M)
@@ -1005,26 +1006,36 @@ def local_refs(entry: Path) -> tuple[list[Path], list[str]]:
 
     有问题的：引用了但不存在、在入口目录之外（发布包装不进去）、运行期拼出来的路径（静态看不出要哪些文件）。
     外链、data:、站点绝对路径不管。注释（/* */、<!-- -->、行首或空白后的 //）里的示例路径不算引用。
+    srcset 里的每个候选路径也收（data: 与绝对地址跳过）。
     """
     from urllib.parse import unquote
     root = entry.parent.resolve()
     s = COMMENT_RE.sub("", entry.read_text(encoding="utf-8", errors="replace"))
     found: dict[Path, None] = {}
     problems: list[str] = []
-    for m in REF_RE.finditer(s):
-        ref = next(g for g in m.groups() if g).strip()
+
+    def add_ref(ref: str) -> None:
+        ref = ref.strip()
         if not ref or re.match(r"^(?:[a-z][a-z0-9+.-]*:|//|/)", ref, flags=re.I):
-            continue
+            return
         f = (root / unquote(ref)).resolve()
         try:
             f.relative_to(root)
         except ValueError:
             problems.append(f"{ref}（在入口目录之外，发布包装不进去：挪进 {root.name}/ 里再引用）")
-            continue
+            return
         if f.is_file():
             found[f] = None
         else:
             problems.append(f"{ref}（不存在）")
+
+    for m in REF_RE.finditer(s):
+        add_ref(next(g for g in m.groups() if g))
+    for m in SRCSET_RE.finditer(s):
+        for cand in m.group(1).split(","):
+            parts = cand.strip().split()
+            if parts and re.fullmatch(_PATH, parts[0]):
+                add_ref(parts[0])
     for m in DYN_RE.finditer(s):
         problems.append(f"{m.group(0)[:80]}（运行期拼出来的路径，静态看不出要哪些文件：改成逐个写死的路径，或确认这些文件都在后加 --allow-missing 并在发布后人工点开核对）")
     return list(found), sorted(set(problems))

@@ -28,7 +28,7 @@
 5. **做一个场景的样片**：选 `flow-cinema` 见 `stages/flow-cinema/STAGE.md`（先立 1–3 张基线锚图再批量出无字静帧）；自建其他舞台则做一个场景加材质，真 GPU 截图给他看。认可之后冻结，这一版就是基线。
 6. **落定舞台契约**：自建舞台按 `references/stage-contract.md` 填好本场 `stage/stage-guide.md`（能力一页纸、逐拍出图方式、演播与红线检查）。如果是新做的网页舞台，挂上 `window.__deck` 即可直接复用 `scripts/shoot.mjs`，沿用声明式步骤、按步重放、`?audit=1` 自检与单文件内联骨架。
 
-装了 skill `anti-generic-design` 的，多样性和去模板味的做法见它；没装就守住上面三条硬要求和禁用清单。
+装了 skill `anti-generic-design` 的，多样性和去模板味的做法见它；没装就守住上面三条硬要求和禁用清单。这里提到的外部 skill 和生图工具都不是必需，可选外部工具与没有时的退路见 `references/crew.md`「可选外部工具与退路」。
 
 ## 调优
 

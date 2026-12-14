@@ -46,6 +46,7 @@ python3 $K/scripts/deck.py doctor --stage <舞台>   # 连同 Node、Chrome、th
 - 本场配置里的**外发取值**（`web-gemini`、`cli:<命令>`）必须**原样**出现在用户配置里（`crew` 用过，或列进 `trusted_external`），否则不生效、退回用户配置的取值。拿来的工作区既不能带进命令，也不能把你的素材悄悄改发给外部服务。
 - 打开别人的一场看到提示时，不替讲者把取值登记进用户配置：把原文给他看，他确认可信后自己加。
 - 这一场不是讲者本人在本机新建的（别人发来、从仓库拉下来），立项单里的外发档位要讲者当面确认一次再用：立项单也是工作区里的文件。
+- 工作区里的网页文件（`deck/deck.html`、`deck/deck-src.html`、`stage/deck.html`）会被 `deck.py audit` 和 `shoot.mjs` 在本机 Chrome 里打开并执行 JS（用临时配置目录，但不是沙盒）。别人发来或从仓库拉下来的工作区先确认可信，必要时看一眼源码，再跑自检和截图。
 
 ## 角色
 
@@ -76,7 +77,7 @@ python3 $K/scripts/deck.py doctor --stage <舞台>   # 连同 Node、Chrome、th
 | 取值 | 是什么 | 外发 |
 |---|---|---|
 | `subagent` | 当前工具里新开的新鲜上下文子代理（Claude Code 用 Agent 工具；其他工具用它自己的子代理或新会话） | 否 |
-| `web-gemini` | 浏览器里已登录的网页 Gemini，走 `web-gemini` skill（要另装） | 是 |
+| `web-gemini` | 浏览器里已登录的网页 Gemini，走 `web-gemini` skill（要另装，见下节「可选外部工具与退路」） | 是 |
 | `speaker` | 讲者自己写（只适用于 `copy`） | 否 |
 | `cli:<命令>` | 任意无头 CLI，提示词从 **stdin** 传入，stdout 即回复。例：`cli:claude -p`、`cli:codex exec -` | 是 |
 
@@ -93,7 +94,7 @@ python3 $K/scripts/deck.py doctor --stage <舞台>   # 连同 Node、Chrome、th
 - **文案**：提示词第一句写明「不要调用任何工具，不要读写文件」。改稿时只交改动的拍（规矩见 `copy-brief.md`「改稿时加」），主代理按拍号换进上一版。
 - **静音观众**：提示词用观众定义正文，只把「用 Read 逐张看」那句改成「截图分几条消息附给你」；单拍图转 1280 宽 JPEG，一条消息附 10 张，前几条只让它回「收到」，最后一条要它按格式作答。账号首次上传会弹授权框，返回 `upload_consent_required` 时请讲者本人点一次「同意」，agent 不代点。
 
-### cli:&lt;命令&gt;
+### cli:<命令>
 
 在空目录里跑（避免它去读文件被权限拒掉、输出为空），提示词走 stdin，不进命令行参数（不会撑爆参数长度，也不会出现在进程列表里）：
 
@@ -103,6 +104,21 @@ python3 $K/scripts/deck.py doctor --stage <舞台>   # 连同 Node、Chrome、th
 ```
 
 只认参数、不读 stdin 的工具（例如 `agy -p` 必须带参数），在用户配置里包一层：`cli:sh -c 'agy -p "$(cat)"'`（实测可用；提示词会进这个工具的参数，参数长度和进程列表的顾虑由选它的人自己承担）。输出空了先看 `.err`（报「所在地区不支持」多半是代理节点的问题），重试一次；仍空就退回 `subagent` 并在回报里写明。
+
+## 可选外部工具与退路
+
+下面这些工具/联动**都不是必需的**：skill 不附带、也不要求安装。没有就用右列的退路，角色、材料和流程不变。
+
+| 工具 / 联动 | 用在哪 | 从哪来 | 没有时的退路 |
+|---|---|---|---|
+| `subagent`（默认） | 五个角色都能演 | 当前 agent 工具自带（Claude Code / Codex / Cursor 等） | 开不了子代理时新开一个会话只贴交接材料；还开不了就请讲者另开窗口贴，见上文 |
+| `web-gemini` skill | `logic` / `copy` / `storyboard` / `blind_readers` 的外部模型取值 | 作者自用的浏览器 Gemini 自动化 skill，不随本 skill 分发 | 全退回 `subagent`；要不同来源的静音观众就用另一个模型或另一个新会话 |
+| `cli:<命令>` | 任意无头 CLI 当外部模型（如 `claude -p`、`codex exec -`；`agy -p` 只是示例） | 你自己本机的命令行工具 | 同上，用 `subagent` |
+| `gflow` MCP（0.116.0+） | 只有 `flow-cinema` 舞台出关键帧和转场视频用 | 作者自用的 Google Flow MCP，不随本 skill 分发 | 改用 `--stage acrylic-bricks`（默认，不依赖外部服务）、`custom` 或 `none` |
+| 生图工具（`gflow` 的 `nano3`/`nano2`、`codex-imagegen` 等） | `style.md` 换风格阶段出印象图 | 手边任何能出 16:9 图的工具；`codex-imagegen` 是作者本机 skill | 跳过印象图，直接用文字筛出的方向做样片（`style.md` 第 3 条） |
+| `anti-generic-design` skill | `style.md` 换风格时的多样性与去模板味参考 | 作者自用 skill，不随本 skill 分发 | 守 `style.md` 的三条硬要求与禁用清单 |
+
+`agents/talk-blind-reader.md` 是 Claude Code 的子代理定义（`tools: Read`、`model: sonnet`）；别的工具里把正文当提示词交给新开的能看图子代理即可（`verify.md` 第 3 节）。
 
 ## 外发：三档各能做什么
 

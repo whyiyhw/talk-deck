@@ -192,7 +192,7 @@ const stageEl=document.getElementById('stage'),stillEl=document.getElementById('
 const sayEl=document.getElementById('say'),evEl=document.getElementById('evidence'),tagsEl=document.getElementById('tags'),spineEl=document.getElementById('spine'),countEl=document.getElementById('count'),noteEl=document.getElementById('note'),mnavC=document.querySelector('#mnav .c'),mprev=document.getElementById('mprev'),mnext=document.getElementById('mnext');
 if(new URLSearchParams(location.search).get('notes'))noteEl.classList.add('on');
 
-let cur=0,sayVer=0,tagEls=[],transActive=false;
+let cur=0,sayVer=0,tagEls=[],transActive=false,stillReady=true,stillVer=0;
 function stopTrans(){transActive=false;transEl.classList.remove('on');try{transEl.pause();transEl.removeAttribute('src');transEl.load()}catch(e){}}
 function drawSpine(){const st=STEPS[cur-1];spineEl.innerHTML=CHAPTERS.map((nm,ci)=>{const first=STEPS.findIndex(s=>s.ch===ci)+1;const cls=ci<st.ch?'done':ci===st.ch?'on':'';return '<div class="ch '+cls+'" data-go="'+first+'"><span class="nm">'+nm+'</span></div>'}).join('')}
 spineEl.addEventListener('click',e=>{const c=e.target.closest('[data-go]');if(c&&+c.dataset.go>0)go(+c.dataset.go)});
@@ -232,8 +232,13 @@ function unclutter(){
 window.__onfit=()=>{if(cur)placeTags()};
 
 function showStillAndLoop(step){
-  if(step.bg){stillEl.src=step.bg;stillEl.className='on'+((step.kenBurns&&!IS_AUDIT&&!REDUCED)?' kb':'')}
-  else{stillEl.className='';stillEl.removeAttribute('src')}
+  if(step.bg){
+    const same=stillEl.getAttribute('src')===step.bg,v=++stillVer;
+    if(same&&stillEl.complete&&stillEl.naturalWidth>0)stillReady=true;
+    else{stillReady=false;stillEl.onload=()=>{if(v===stillVer)stillReady=true};stillEl.onerror=()=>{if(v===stillVer)stillReady=true};stillEl.src=step.bg}
+    stillEl.className='on'+((step.kenBurns&&!IS_AUDIT&&!REDUCED)?' kb':'');
+  }
+  else{stillVer++;stillReady=true;stillEl.className='';stillEl.removeAttribute('src')}
   if(step.loop&&!LITE&&!IS_AUDIT){loopEl.src=step.loop;loopEl.classList.add('on');loopEl.play().catch(()=>{})}
   else{loopEl.classList.remove('on');try{loopEl.pause();loopEl.removeAttribute('src')}catch(e){}}
 }
@@ -307,6 +312,6 @@ if(/autoplay/.test(location.search)){
 }
 const start=Math.max(1,Math.min(STEPS.length,parseInt(location.hash.slice(1))||1));
 try{go(start,true)}catch(e){if(!IS_AUDIT)console.error('STEP '+start+' '+e.message)}
-window.__deck={go,get cur(){return cur},steps:STEPS.length};
+window.__deck={go,get cur(){return cur},steps:STEPS.length,get ready(){return !transActive&&stillReady}};
 </script>
 </body></html>

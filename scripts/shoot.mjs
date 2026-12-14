@@ -10,7 +10,7 @@ const USAGE = `用法：
             并断言 innerWidth 等于设备宽度。只改视口尺寸的截图会漏掉真机白屏。
   --wechat  在 --mobile 基础上换成微信内置浏览器的 UA。
             手机模式每步还量一遍「手机上读不读得清」：屏幕里看得见的每段 DOM 文字按缩放后的
-            真实字号算，小于 --min-font（默认 12px）的、被屏幕左右边切掉的逐步列出，
+            真实字号算，小于 --min-font（默认 12px）的、被屏幕边（左右或上下）切掉的逐步列出，
             明细写 <out>/<prefix>phone.json。画进 canvas 的字量不到，只能靠眼看。
   --sheet   截完拼联系表 <out>/<prefix>sheet-K.png（--trans 模式写 <out>/<prefix>trans-sheet-K.png，
             不覆盖整场联系表；桌面每张 12 格，手机每张 18 格），编号写在每格下面。
@@ -20,7 +20,8 @@ const USAGE = `用法：
   --reload  每一步都重新打开页面（#N）再等 --wait（默认 4500ms），最稳最慢。
             不加时只打开一次（首屏至少等 4500ms），之后每步调 window.__deck.go(N, true) 瞬时跳过去，
             再等 --wait（默认 2500ms；和逐步重载逐像素比过，差异 ≤0.04%）；
-            页面若提供 window.__deck.ready（布尔），先等它变 true。截出来不对时加 --reload 对照。
+            页面若提供 window.__deck.ready（布尔），等它变 true 后再留 200ms 稳定时间就截，
+            不再叠加 --wait（内置两套舞台都提供 ready）。截出来不对时加 --reload 对照。
   给线上地址时截的是线上那一份（部署后核对用）。
   并行会话各用各的 --port 和 --out，互不抢同一个 Chrome。只覆盖同名文件，从不清目录。
   一张都没截到、或步号超出页面总步数时退出码为 1。
@@ -109,7 +110,7 @@ while((n=w.nextNode())){const t=n.nodeValue.replace(/\\s+/g,' ').trim();if(!t)co
  const rg=document.createRange();rg.selectNodeContents(n);const r=rg.getBoundingClientRect();if(r.width<1||r.height<1||!shown(el,r))continue;
  let box=el;while(box&&!box.offsetWidth)box=box.parentElement;if(!box)continue;
  const k=box.getBoundingClientRect().width/box.offsetWidth,fs=parseFloat(getComputedStyle(el).fontSize)*k;
- out.push({t:t.slice(0,18),fs:Math.round(fs*10)/10,y:Math.round(r.top),cut:r.left<-1||r.right>VW+1})}
+ out.push({t:t.slice(0,18),fs:Math.round(fs*10)/10,y:Math.round(r.top),cut:r.left<-1||r.right>VW+1||r.top<-1||r.bottom>VH+1})}
 return JSON.stringify(out)})()`;
 fs.mkdirSync(opt.out, { recursive: true });
 
@@ -193,12 +194,15 @@ try {
     const raw = await evalJS('JSON.stringify({deck:!!window.__deck,iw:innerWidth,cur:window.__deck&&window.__deck.cur,steps:window.__deck&&window.__deck.steps,ready:window.__deck?window.__deck.ready:undefined})');
     return raw ? JSON.parse(raw) : { deck: false, iw: 0, cur: 0 };
   };
-  // 页面提供 __deck.ready 时先等它变 true（最多 10s），再按 --wait 等动画落定
-  // 刚打开页面时入场动画还在走（实测 2.5s 时砖还没落定），至少等 RELOAD_WAIT；跳步只等 --wait
+  // 页面提供 __deck.ready 时等它变 true（最多 10s），再留 200ms 稳定时间就截，不再叠加 --wait；
+  // 没有 ready 的舞台仍按固定等待：刚打开页面至少等 RELOAD_WAIT（入场动画实测 2.5s 才落定），跳步等 --wait
   const loadWait = Math.max(opt.wait, RELOAD_WAIT);
+  const READY_SETTLE = 200;
   const settle = async (ms = opt.wait) => {
-    for (let i = 0; i < 50; i++) { const st = await state(); if (st.ready === undefined || st.ready) break; await sleep(200); }
-    await sleep(ms);
+    const st0 = await state();
+    if (st0.ready === undefined) { await sleep(ms); return; }
+    for (let i = 0; i < 100; i++) { const st = await state(); if (st.ready) break; await sleep(100); }
+    await sleep(READY_SETTLE);
   };
   const waitDeck = async () => {  // 打开页面后等 window.__deck 出现（最多 15s）
     for (let i = 0; i < 75; i++) { const st = await state().catch(() => null); if (st && st.deck) return st; await sleep(200); }
@@ -252,7 +256,7 @@ try {
         phone.push({ step: n, min: txt.length ? Math.min(...txt.map(x => x.fs)) : null, small, cut, texts: txt.length });
         const q = a => a.slice(0, 3).map(x => `「${x.t}」${x.fs}px`).join(' ');
         if (small.length) console.log(`⚠ 第 ${n} 步 ${small.length} 段字在手机上小于 ${opt['min-font']}px：${q(small.sort((a, b) => a.fs - b.fs))}`);
-        if (cut.length) console.log(`⚠ 第 ${n} 步 ${cut.length} 段字被屏幕左右边切掉：${q(cut)}`);
+        if (cut.length) console.log(`⚠ 第 ${n} 步 ${cut.length} 段字被屏幕边切掉：${q(cut)}`);
       }
     }
     if (opt.mobile && phone.length) {

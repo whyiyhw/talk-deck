@@ -50,7 +50,7 @@ node $K/scripts/shoot.mjs <入口html或地址> --trans 14:15,21:22 --at 400,800
 
 把联系表交给静音观众（`agents/talk-blind-reader.md`；派几位、谁来看取配置 `blind_readers`，见 `references/crew.md`），只给截图，不给讲稿、分镜和任何说明。Claude Code 从 `~/.claude/agents/` 读定义，skill 同步不管这一步，首次装机跑 `python3 $K/scripts/deck.py agents`（新会话生效；`--check` 只看不装，`deck.py config` 也会提示没装）；没装或在别的工具里，把定义正文（frontmatter 以下）当提示词交给一个能看图的新开子代理，效果一样；工具开不了子代理时，见 `references/crew.md`「取值与调用方式」表格下面那段的退法。它逐拍写「我看到了什么」，列出认不出的图形元素、看不清的字、前后意思变了的颜色和形状。它的原话存 `talk/review/blind-read-vN.md`，下一版分镜要读。
 
-**推荐两位观众，来源不同**（高规格档必须两位；默认配置是一位）（例如 `subagent` + `web-gemini`，附图做法见 `references/crew.md`）。第二位的原话存 `blind-read-vN-<来源>.md`。来源不同，偏差也不同（第二场实测）：子代理常只看联系表、会把缩图看错；Gemini 逐张看原图，但会按「技术分享」的标准去挑「没讲架构」。处理口径：
+**推荐两位观众，来源不同**（高规格档必须两位；默认配置是一位）（例如 `subagent` + `web-gemini`，附图做法见 `references/crew.md`）。第二位的原话存 `blind-read-vN-<来源>.md`。来源不同，偏差也不同（作者第二场分享实测）：子代理常只看联系表、会把缩图看错；Gemini 逐张看原图，但会按「技术分享」的标准去挑「没讲架构」。处理口径：
 - **两位都卡住的**，优先改。
 - **只有一位卡住的**，主代理先看单张原图核实再决定（第二场子代理把亮灯的行看反了，原图上是对的）。
 - **超出这场立项的要求**（听众、深度、讲到哪为止，以 `brief.md` 为准）不改画面，记进 `talk/qa.md`。

@@ -4,12 +4,14 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/license-MIT-f5a623?style=flat-square" alt="MIT License">
-  <img src="https://img.shields.io/badge/version-0.7.0-2ea043?style=flat-square" alt="v0.7.0">
+  <img src="https://img.shields.io/badge/version-0.7.1-2ea043?style=flat-square" alt="v0.7.1">
   <img src="https://img.shields.io/badge/agent--skill-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20Cursor-2b2b32?style=flat-square" alt="Agent Skill">
   &nbsp;·&nbsp; <a href="./README.md">English</a>
 </p>
 
 > **用本 skill 真实产出的公开案例集：** **[vibecoding.whyiyhw.com](https://vibecoding.whyiyhw.com)**（建议同时用电脑和手机打开体验）
+
+> **说明：** skill 的工作说明（`SKILL.md`、`references/`、`stages/`）以中文写成，agent 可直接照做；`SKILL.md` 的 description 末尾附了英文触发语，方便英文场景命中。
 
 多数「AI 做 PPT」一上来就套模板铺要点。**`talk-deck` 把顺序倒过来**：先定讲者嘴里真正会说的话，再定每一拍观众眼睛看到的唯一一件事，请不看讲稿的静音观众盲读截图验证，最后再打包上线。
 
@@ -46,7 +48,7 @@
 
 - **剧组角色分离（可配置）**：逻辑、文案、分镜、施工、静音观众各用独立上下文——写的人不自验。通过 `~/.config/talk-deck/config.json` 可自由指派 `subagent`、`speaker`、外部 CLI（`cli:<命令>`）或网页模型；**零配置也能直接跑**（默认全用 `subagent`）。
 - **静音观众盲读**：全新上下文的静音观众（`agents/talk-blind-reader.md`）**只看截图、不给讲稿**，逐拍复述自己看懂了什么，提前暴露「自己觉得很妙、观众根本看不懂」的画面。
-- **真 GPU 截图与手机字号机械闸（`scripts/shoot.mjs`）**：直连本机 Chrome/Chromium（CDP）逐拍截图、截转场中途帧、模拟微信/手机竖屏，并机械检查每一拍屏上实际渲染字号（`≥ 12px`）及是否被屏幕边裁切。
+- **真 GPU 截图与手机字号机械闸（`scripts/shoot.mjs`）**：直连本机 Chrome/Chromium（CDP）逐拍截图、截转场中途帧、模拟微信/手机竖屏，并机械检查每一拍屏上实际渲染字号（`≥ 12px`）及是否被屏幕四边裁切。
 - **最小化发布打包与线上核验（`scripts/deck.py`）**：`package` 只打入口与实际引用的本地资源（草稿与素材不进包）并自动备份旧包；`livecheck` 部署后按清单逐个下载比对 SHA-256。
 
 ---
@@ -84,10 +86,10 @@ python3 ~/.claude/skills/talk-deck/scripts/deck.py agents
 1. **开工前自检环境**（只读检查 Python、Node 22+、Chrome/Chromium、Three.js 与剧组配置）：
 
    ```bash
-   python3 $K/scripts/deck.py doctor --stage acrylic-bricks
+   # K = 已安装的 talk-deck 目录（装在别处就改这一行）
+   K=~/.claude/skills/talk-deck
+   python3 "$K/scripts/deck.py" doctor --stage acrylic-bricks
    ```
-
-   *（`$K` 为已安装的 `talk-deck` skill 目录）*
 
 2. **直接对你的 Agent 说**：
 
@@ -98,6 +100,8 @@ python3 ~/.claude/skills/talk-deck/scripts/deck.py agents
 ### 常用命令
 
 ```bash
+K=~/.claude/skills/talk-deck   # 装在别处就改这一行
+
 # 新建一场分享（--stage 可选 acrylic-bricks | flow-cinema | custom | none）
 python3 $K/scripts/deck.py new 2026-12-my-talk --stage acrylic-bricks --title 标题 --speaker 讲者
 
@@ -128,6 +132,21 @@ python3 $K/scripts/deck.py livecheck https://your-domain.example/
 - **Node.js 22+**（原生 WebSocket 直连 CDP，`shoot.mjs` 零 npm 依赖）
 - **Chrome 或 Chromium**（网页舞台自检与真 GPU 截图；按 `CHROME` 环境变量 → 常见安装路径 → `PATH` 自动查找）
 - **Three.js**（仅 `acrylic-bricks` 舞台需要，`deck.py` 自动定位或通过 `npm` 获取）
+
+---
+
+## 可选外部工具（都不是必需）
+
+零配置即可直接跑（默认全用 `subagent`、默认舞台 `acrylic-bricks`）。下表是可选的增强项，完整清单与没有时的退路见 [`references/crew.md`](./references/crew.md)「可选外部工具与退路」：
+
+| 工具 / 联动 | 用途 | 没有时 |
+|---|---|---|
+| `subagent`（默认） | 五个剧组角色都能演 | 当前 agent 自带，无需配置 |
+| `web-gemini` skill | 外部模型写手 / 静音观众（浏览器 Gemini） | 用 `subagent` 或自配 `cli:<命令>` |
+| `cli:<命令>` | 任意无头 CLI 当外部模型（如 `claude -p`、`codex exec -`） | 用 `subagent` |
+| `gflow` MCP（0.116.0+） | 仅 `flow-cinema` 舞台出关键帧与转场视频 | 用默认 `--stage acrylic-bricks`、`custom` 或 `none` |
+| 生图工具（`gflow` 的 `nano3`/`nano2`、`codex-imagegen` 等） | 换风格阶段出印象图 | 跳过印象图，用文字筛出的方向做样片 |
+| `anti-generic-design` skill | 换风格时的多样性与去模板味参考 | 守 `references/style.md` 的三条硬要求与禁用清单 |
 
 ---
 
